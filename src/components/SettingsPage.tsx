@@ -15,6 +15,7 @@ import {
   Search,
   Keyboard,
   FileText,
+  Sparkles,
 } from 'lucide-react';
 import { ThemeMode } from '../types';
 import { NoteItem } from './EmptyBody';
@@ -36,6 +37,7 @@ interface SettingsPageProps {
   onToggleAutoOpenKeyboard?: () => void;
   onClearAllNotes?: () => void;
   onImportNotes?: (notes: NoteItem[]) => void;
+  onSeedSampleData?: () => void;
 }
 
 export function SettingsPage({
@@ -51,6 +53,7 @@ export function SettingsPage({
   onToggleAutoOpenKeyboard,
   onClearAllNotes,
   onImportNotes,
+  onSeedSampleData,
 }: SettingsPageProps) {
   const isDark = theme === 'dark';
   const isDesktop = useIsDesktop();
@@ -128,7 +131,7 @@ export function SettingsPage({
       exit={{ opacity: 0, x: 20 }}
       transition={{ duration: 0.22, ease: 'easeOut' }}
       className={`relative w-full h-full flex flex-col transition-colors duration-200 ${
-        isDark ? 'bg-[#0a0a0a] text-white' : 'bg-[#f4f4f6] text-neutral-900'
+        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-neutral-900'
       }`}
     >
       {/* Top Bar with Back Button, Desktop Search Bar, and Mobile Search Button */}
@@ -141,8 +144,8 @@ export function SettingsPage({
             aria-label="Back"
             className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all cursor-pointer ${
               isDark
-                ? 'bg-[#181818] text-neutral-300 hover:text-white hover:bg-[#222222]'
-                : 'bg-[#ebecef] text-neutral-700 hover:text-neutral-900 hover:bg-[#e2e3e7]'
+                ? 'bg-[#151c22] text-[#38a3c2] hover:text-white hover:bg-[#1b232a] border border-[rgba(56,163,194,0.18)]'
+                : 'bg-white text-[#1a5d74] hover:text-[#124353] hover:bg-[#faf6f0] border border-[#ede4d8]'
             }`}
           >
             <ArrowLeft className="w-5 h-5 stroke-[2]" />
@@ -155,15 +158,15 @@ export function SettingsPage({
           <div
             className={`flex items-center gap-2.5 px-4 h-10 lg:h-11 rounded-full w-full transition-all duration-200 group border shadow-xs ${
               isDark
-                ? 'bg-[#151515] hover:bg-[#1a1a1a] border-neutral-800/80 focus-within:border-neutral-600 focus-within:bg-[#181818] focus-within:ring-2 focus-within:ring-white/5'
-                : 'bg-[#eeeff2] hover:bg-[#e6e8ed] border-neutral-200/70 focus-within:border-neutral-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-black/5'
+                ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.22)] focus-within:border-[#38a3c2] focus-within:bg-[#151c22] focus-within:ring-2 focus-within:ring-[#38a3c2]/15'
+                : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] focus-within:border-[#1a5d74] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1a5d74]/15'
             }`}
           >
             <Search
               className={`w-4.5 h-4.5 shrink-0 transition-colors ${
                 isDark
-                  ? 'text-neutral-500 group-focus-within:text-neutral-200'
-                  : 'text-neutral-400 group-focus-within:text-neutral-800'
+                  ? 'text-[#38a3c2] group-focus-within:text-[#38a3c2]'
+                  : 'text-[#1a5d74]/70 group-focus-within:text-[#1a5d74]'
               }`}
               strokeWidth={2}
             />
@@ -209,8 +212,8 @@ export function SettingsPage({
               aria-label="Open search menu"
               className={`md:hidden w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-all cursor-pointer ${
                 isDark
-                  ? 'text-neutral-300 hover:text-white bg-[#181818] hover:bg-[#222222]'
-                  : 'text-neutral-700 hover:text-neutral-900 bg-[#ebecef] hover:bg-[#e2e3e7]'
+                  ? 'text-[#38a3c2] hover:text-white bg-[#151c22] hover:bg-[#1b232a] border border-[rgba(56,163,194,0.18)]'
+                  : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8]'
               }`}
             >
               <Search className="w-5 h-5 stroke-[2]" />
@@ -328,16 +331,16 @@ export function SettingsPage({
                 }}
                 role="button"
                 tabIndex={0}
-                className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm ${
+                className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                   isDark
-                    ? 'bg-[#141414] hover:bg-[#1a1a1a] text-white'
-                    : 'bg-white hover:bg-neutral-50/90 border border-neutral-200/80 text-neutral-900'
+                    ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                    : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0 pr-2">
                   <div
                     className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                      isDark ? 'bg-[#202020] text-white' : 'bg-[#f0f1f4] text-neutral-800'
+                      isDark ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                     }`}
                   >
                     <Palette className="w-5 h-5 stroke-[1.8]" />
@@ -377,16 +380,16 @@ export function SettingsPage({
                 }}
                 role="button"
                 tabIndex={0}
-                className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm ${
+                className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                   isDark
-                    ? 'bg-[#141414] hover:bg-[#1a1a1a] text-white'
-                    : 'bg-white hover:bg-neutral-50/90 border border-neutral-200/80 text-neutral-900'
+                    ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                    : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0 pr-2">
                   <div
                     className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                      isDark ? 'bg-[#202020] text-white' : 'bg-[#f0f1f4] text-neutral-800'
+                      isDark ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                     }`}
                   >
                     <Keyboard className="w-5 h-5 stroke-[1.8]" />
@@ -414,10 +417,10 @@ export function SettingsPage({
                     className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out ${
                       autoOpenKeyboard
                         ? isDark
-                          ? 'bg-[#52525b]'
-                          : 'bg-neutral-800'
+                          ? 'bg-[#38a3c2]'
+                          : 'bg-[#1a5d74]'
                         : isDark
-                        ? 'bg-[#27272a]'
+                        ? 'bg-[#1b232a] border border-[rgba(56,163,194,0.22)]'
                         : 'bg-neutral-300'
                     }`}
                   >
@@ -451,16 +454,16 @@ export function SettingsPage({
               onClick={() => setActiveModal('data')}
               role="button"
               tabIndex={0}
-              className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm ${
+              className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                 isDark
-                  ? 'bg-[#141414] hover:bg-[#1a1a1a] text-white'
-                  : 'bg-white hover:bg-neutral-50/90 border border-neutral-200/80 text-neutral-900'
+                  ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                  : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
               }`}
             >
               <div className="flex items-center gap-3.5 min-w-0 pr-2">
                 <div
                   className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                    isDark ? 'bg-[#202020] text-white' : 'bg-[#f0f1f4] text-neutral-800'
+                    isDark ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                   }`}
                 >
                   <Database className="w-5 h-5 stroke-[1.8]" />
@@ -488,6 +491,53 @@ export function SettingsPage({
                 />
               </div>
             </div>
+
+            {/* Load Showcase Sample Data */}
+            {onSeedSampleData && (
+              <div
+                id="setting-sample-data-card"
+                onClick={() => {
+                  triggerHaptic('success');
+                  onSeedSampleData();
+                  setCopiedNotification(true);
+                  setTimeout(() => setCopiedNotification(false), 2500);
+                }}
+                role="button"
+                tabIndex={0}
+                className={`w-full p-4 mt-2.5 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm ${
+                  isDark
+                    ? 'bg-[#141414] hover:bg-[#1a1a1a] text-white'
+                    : 'bg-white hover:bg-neutral-50/90 border border-neutral-200/80 text-neutral-900'
+                }`}
+              >
+                <div className="flex items-center gap-3.5 min-w-0 pr-2">
+                  <div
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                      isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-600'
+                    }`}
+                  >
+                    <Sparkles className="w-5 h-5 stroke-[1.8]" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold tracking-tight truncate leading-snug">
+                      Load Showcase Notes
+                    </h3>
+                    <p
+                      className={`text-xs truncate ${
+                        isDark ? 'text-neutral-400' : 'text-neutral-500'
+                      }`}
+                    >
+                      Seed 6 realistic notes, checklists & passwords
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-[11px] font-semibold text-amber-500">Seed</span>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -507,16 +557,16 @@ export function SettingsPage({
               onClick={() => setActiveModal('info')}
               role="button"
               tabIndex={0}
-              className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm ${
+              className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                 isDark
-                  ? 'bg-[#141414] hover:bg-[#1a1a1a] text-white'
-                  : 'bg-white hover:bg-neutral-50/90 border border-neutral-200/80 text-neutral-900'
+                  ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                  : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
               }`}
             >
               <div className="flex items-center gap-3.5 min-w-0 pr-2">
                 <div
                   className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                    isDark ? 'bg-[#202020] text-white' : 'bg-[#f0f1f4] text-neutral-800'
+                    isDark ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                   }`}
                 >
                   <Info className="w-5 h-5 stroke-[1.8]" />
@@ -602,15 +652,15 @@ export function SettingsPage({
                   ? { duration: 0.18, ease: [0.16, 1, 0.3, 1] }
                   : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
               }
-              className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl transition-colors ${
-                isDark ? 'bg-[#121212] text-white' : 'bg-white text-neutral-900'
+              className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl transition-colors border ${
+                isDark ? 'bg-[#12181d] border-[rgba(56,163,194,0.25)] text-[#fbfaf7]' : 'bg-[#fcf8f2] border-[#ede4d8] text-neutral-900'
               }`}
             >
               {/* Drag indicator (mobile only) */}
               <div className="flex justify-center pb-2 md:hidden">
                 <div
                   className={`w-12 h-1 rounded-full ${
-                    isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                    isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
                   }`}
                 />
               </div>

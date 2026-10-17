@@ -1,0 +1,86 @@
+import { NoteItem } from '../types';
+
+export function getShowcaseSampleNotes(): NoteItem[] {
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  return [
+    {
+      id: `sample-note-roadmap-${Date.now()}`,
+      title: '🚀 Product Vision & Roadmap 2026',
+      content: `### Core Vision\nBuild a lightning-fast, privacy-first personal sanctuary for ideas, passwords, and memories with zero bloat.\n\n**Key Architectural Pillars:**\n- **Fluid Performance**: Under 16ms interaction response times\n- **Zero-Pill Typography**: Crisp, unboxed metadata and high legibility\n- **Offline First**: All data lives securely on-device in LocalStorage\n- **Universal Keyboard Navigation**: Quick search with ⌘K, new note with N`,
+      date: 'Today, 10:30 AM',
+      todayDate: todayStr,
+      entryType: 'notes',
+      isFavorite: true,
+      tags: ['product', 'vision', 'work'],
+    },
+    {
+      id: `sample-todo-sprint-${Date.now() + 1}`,
+      title: '⚡ Weekly Sprint Tasks',
+      content: `[x] Harmonize design tokens with theme variables\n[x] Implement Grid and List view switcher\n[x] Add real-time password generator and strength evaluator\n[ ] Integrate markdown formatting quick-bar\n[ ] Test responsive layout across mobile and desktop`,
+      date: 'Today, 09:15 AM',
+      todayDate: todayStr,
+      entryType: 'todo',
+      isTodo: true,
+      todoIcon: 'check',
+      todoItems: [
+        { id: 'task-1', text: 'Harmonize design tokens with theme variables', completed: true },
+        { id: 'task-2', text: 'Implement Grid and List view switcher', completed: true },
+        { id: 'task-3', text: 'Add real-time password generator and strength evaluator', completed: true },
+        { id: 'task-4', text: 'Integrate markdown formatting quick-bar', completed: false },
+        { id: 'task-5', text: 'Test responsive layout across mobile and desktop', completed: false },
+      ],
+      tags: ['sprint', 'todo'],
+    },
+    {
+      id: `sample-safe-github-${Date.now() + 2}`,
+      title: 'GitHub Access Token',
+      content: `Email/Username: dev@memento.app\nPassword: ghp_K9z8X2y7W4v1U3t6S5r0Q8p\nNotes: Granted scopes: repo, read:user, workflow. Rotates quarterly.`,
+      date: 'Yesterday',
+      todayDate: todayStr,
+      entryType: 'passwords',
+      isSafe: true,
+      isVault: true,
+      service: 'GitHub',
+      email: 'dev@memento.app',
+      password: 'ghp_K9z8X2y7W4v1U3t6S5r0Q8p',
+      tags: ['api', 'work'],
+    },
+    {
+      id: `sample-diary-evening-${Date.now() + 3}`,
+      title: '🌿 Evening Walk & Reflections',
+      content: `Took an hour off screens to walk through the neighborhood as dusk settled. The crisp autumn air was refreshing.\n\n**Key Takeaways:**\n• Ideas flourish when stepping away from the keyboard.\n• Deep focus requires deliberate disconnection.\n• Consistency in journaling compounds over months.`,
+      date: 'Yesterday, 8:45 PM',
+      todayDate: todayStr,
+      entryType: 'diary',
+      isDiary: true,
+      mood: 'Peaceful',
+      tags: ['reflections', 'habits'],
+    },
+    {
+      id: `sample-note-quotes-${Date.now() + 4}`,
+      title: '💡 The Laws of Simplicity',
+      content: `> "Simplicity is about subtracting the obvious and adding the meaningful." — John Maeda\n\n1. **Reduce**: The simplest way to achieve simplicity is through thoughtful reduction.\n2. **Organize**: Organization makes a system of many appear fewer.\n3. **Time**: Savings in time feel like simplicity.`,
+      date: '2 days ago',
+      todayDate: todayStr,
+      entryType: 'notes',
+      isFavorite: true,
+      tags: ['reading', 'design'],
+    },
+    {
+      id: `sample-safe-netflix-${Date.now() + 5}`,
+      title: 'Netflix Premium',
+      content: `Email/Username: family.account@gmail.com\nPassword: 9v#XpL!2mZ$7kQ@4w\nNotes: 4K UHD 4-screen family plan. Renewed automatically on the 1st of every month.`,
+      date: '3 days ago',
+      todayDate: todayStr,
+      entryType: 'passwords',
+      isSafe: true,
+      isVault: true,
+      service: 'Netflix',
+      email: 'family.account@gmail.com',
+      password: '9v#XpL!2mZ$7kQ@4w',
+      tags: ['ott', 'personal'],
+    },
+  ];
+}

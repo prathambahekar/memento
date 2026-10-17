@@ -196,14 +196,14 @@ export const DayDetailsDrawer: React.FC<DayDetailsDrawerProps> = ({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors ${
-              isDark ? 'bg-[#121212] text-white' : 'bg-[#ffffff] text-neutral-900'
+              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
             }`}
           >
             {/* Mobile drag bar */}
             <div className="md:hidden flex justify-center pb-2">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -491,14 +491,14 @@ const DrawerTaskRow: React.FC<DrawerTaskRowProps> = ({
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.15 }}
       onClick={onClick}
-      className={`group cursor-pointer flex items-center justify-between p-3 rounded-2xl transition-all select-none ${
+      className={`group cursor-pointer flex items-center justify-between p-3 rounded-2xl transition-all select-none border ${
         item.task.completed
           ? isDark
-            ? 'bg-[#151515]/70 opacity-75'
-            : 'bg-neutral-100/60 opacity-80'
+            ? 'bg-[#121214] border-neutral-800/60 opacity-70'
+            : 'bg-white border-[#ede4d8]/70 opacity-75'
           : isDark
-          ? 'bg-[#191919] hover:bg-[#202020]'
-          : 'bg-neutral-100/80 hover:bg-neutral-100'
+          ? 'bg-[#121214] hover:bg-[#161618] border-neutral-800/80'
+          : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] shadow-xs'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">

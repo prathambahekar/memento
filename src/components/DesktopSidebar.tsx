@@ -141,11 +141,11 @@ export function DesktopSidebar({
           className={`w-10 h-10 mx-auto rounded-2xl flex items-center justify-center transition-all relative ${
             item.isActive
               ? isDark
-                ? 'text-white bg-[#1a1a1a] shadow-xs'
-                : 'text-neutral-900 bg-[#e8eaee] shadow-xs'
+                ? 'text-[#fcf8f2] bg-[#172228] border border-[#1a5d74]/50 shadow-xs'
+                : 'text-[#1a5d74] bg-white shadow-xs border border-[#ede4d8]'
               : isDark
-              ? 'text-neutral-400 hover:text-neutral-200 hover:bg-[#151515]'
-              : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f0f1f4]'
+              ? 'text-neutral-400 hover:text-[#7dd0e4] hover:bg-[#151c22]'
+              : 'text-neutral-600 hover:text-[#1a5d74] hover:bg-[#faf6f0]'
           }`}
         >
           <Icon className="w-4 h-4" />
@@ -162,19 +162,19 @@ export function DesktopSidebar({
         className={`w-full relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
           item.isActive
             ? isDark
-              ? 'text-white bg-[#1a1a1a] shadow-sm'
-              : 'text-neutral-900 bg-[#f1f2f5] shadow-sm font-semibold'
+              ? 'text-[#fcf8f2] bg-[#172228] border border-[#1a5d74]/50 shadow-sm font-semibold'
+              : 'text-[#1a5d74] bg-white shadow-xs font-semibold border border-[#ede4d8]'
             : isDark
-            ? 'text-neutral-400 hover:text-neutral-200 hover:bg-[#151515]'
-            : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f8f9fa]'
+            ? 'text-neutral-400 hover:text-[#7dd0e4] hover:bg-[#151c22]'
+            : 'text-neutral-600 hover:text-[#1a5d74] hover:bg-[#faf6f0]'
         }`}
       >
         <Icon
           className={`w-4 h-4 transition-colors shrink-0 ${
             item.isActive
               ? isDark
-                ? 'text-white'
-                : 'text-neutral-900'
+                ? 'text-[#7dd0e4]'
+                : 'text-[#1a5d74]'
               : isDark
               ? 'text-neutral-400'
               : 'text-neutral-500'
@@ -193,8 +193,8 @@ export function DesktopSidebar({
         isCollapsed ? 'w-18 lg:w-20' : 'w-64 lg:w-72'
       } ${
         isDark
-          ? 'bg-[#09090b] text-neutral-300'
-          : 'bg-[#f4f4f6] text-neutral-700'
+          ? 'bg-[#0e1317] text-neutral-300 border-r border-[rgba(56,163,194,0.18)]'
+          : 'bg-[#fcf8f2] text-neutral-700 border-r border-[#ede4d8]'
       }`}
     >
       <div className="w-full flex flex-col h-full overflow-hidden">
@@ -209,8 +209,8 @@ export function DesktopSidebar({
                 title="Expand sidebar (⌘\)"
                 className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all active:scale-95 ${
                   isDark
-                    ? 'text-neutral-400 hover:text-white bg-[#141414] hover:bg-[#1f1f1f]'
-                    : 'text-neutral-600 hover:text-neutral-900 bg-[#eeeff2] hover:bg-[#e4e6eb]'
+                    ? 'text-[#38a3c2] hover:text-white bg-[#151c22] hover:bg-[#1b232a] border border-[rgba(56,163,194,0.2)]'
+                    : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
                 }`}
               >
                 <PanelLeft className="w-5 h-5 stroke-[1.8]" />
@@ -221,7 +221,7 @@ export function DesktopSidebar({
           <div className="px-6 pt-6 pb-4 flex items-center justify-between">
             <h1
               className={`text-2xl sm:text-[26px] font-bold tracking-tight select-none ${
-                isDark ? 'text-white' : 'text-neutral-900'
+                isDark ? 'text-[#fbfaf7]' : 'text-[#1a5d74]'
               }`}
             >
               memento
@@ -236,8 +236,8 @@ export function DesktopSidebar({
                 title="Collapse sidebar (⌘\)"
                 className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                   isDark
-                    ? 'text-neutral-400 hover:text-white hover:bg-[#161616]'
-                    : 'text-neutral-500 hover:text-neutral-900 hover:bg-[#eceef2]'
+                    ? 'text-neutral-400 hover:text-[#38a3c2] hover:bg-[#151c22]'
+                    : 'text-neutral-500 hover:text-[#1a5d74] hover:bg-white border border-transparent hover:border-[#ede4d8]'
                 }`}
               >
                 <PanelLeftClose className="w-4 h-4 stroke-[1.8]" />
@@ -253,7 +253,7 @@ export function DesktopSidebar({
             {!isCollapsed && (
               <div
                 className={`px-3 mb-2 text-[10px] font-bold tracking-wider uppercase ${
-                  isDark ? 'text-neutral-500' : 'text-neutral-400'
+                  isDark ? 'text-[#2b849f]' : 'text-[#1a5d74]'
                 }`}
               >
                 Nav Bar
@@ -269,7 +269,7 @@ export function DesktopSidebar({
             {!isCollapsed && (
               <div
                 className={`px-3 mb-2 text-[10px] font-bold tracking-wider uppercase ${
-                  isDark ? 'text-neutral-500' : 'text-neutral-400'
+                  isDark ? 'text-[#2b849f]' : 'text-[#1a5d74]'
                 }`}
               >
                 More Menu
@@ -278,7 +278,7 @@ export function DesktopSidebar({
             {isCollapsed && (
               <div
                 className={`w-6 h-[1px] mx-auto my-2 ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-200'
+                  isDark ? 'bg-[rgba(44,140,168,0.22)]' : 'bg-[#ede4d8]'
                 }`}
               />
             )}
@@ -302,8 +302,8 @@ export function DesktopSidebar({
               title="Add (N)"
               className={`w-9 h-9 rounded-xl flex items-center justify-center font-medium transition-all duration-150 active:scale-95 shadow-xs ${
                 isDark
-                  ? 'bg-white text-black hover:bg-neutral-200'
-                  : 'bg-neutral-900 text-white hover:bg-black'
+                  ? 'bg-[#1a5d74] text-[#fcf8f2] font-semibold hover:bg-[#206f89] border border-[#2d85a0]/40 shadow-sm shadow-[#1a5d74]/30'
+                  : 'bg-[#1a5d74] text-white hover:bg-[#154b5e] shadow-sm shadow-[#1a5d74]/20'
               }`}
             >
               <Plus className="w-4 h-4 stroke-[2.2]" />
@@ -318,8 +318,8 @@ export function DesktopSidebar({
               }}
               className={`w-full h-9 px-3 rounded-xl flex items-center justify-center gap-2 font-medium text-xs transition-all duration-150 active:scale-[0.98] shadow-xs ${
                 isDark
-                  ? 'bg-white text-black hover:bg-neutral-200'
-                  : 'bg-neutral-900 text-white hover:bg-black'
+                  ? 'bg-[#1a5d74] text-[#fcf8f2] font-semibold hover:bg-[#206f89] border border-[#2d85a0]/40 shadow-sm shadow-[#1a5d74]/30'
+                  : 'bg-[#1a5d74] text-white hover:bg-[#154b5e] shadow-sm shadow-[#1a5d74]/20'
               }`}
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -335,8 +335,8 @@ export function DesktopSidebar({
               title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
               className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                 isDark
-                  ? 'bg-[#161616] text-neutral-300 hover:text-white hover:bg-[#202020]'
-                  : 'bg-[#eeeff2] text-neutral-600 hover:text-neutral-900 hover:bg-[#e4e6eb]'
+                  ? 'bg-[#151c22] text-[#7dd0e4] hover:text-[#fcf8f2] hover:bg-[#1b232a] border border-[rgba(44,140,168,0.25)]'
+                  : 'bg-white text-[#1a5d74] hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
               }`}
             >
               {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -350,13 +350,13 @@ export function DesktopSidebar({
                 className="cursor-pointer select-none text-xs flex items-center gap-1.5"
               >
                 <span className={isDark ? 'text-neutral-500' : 'text-neutral-500'}>Theme:</span>
-                <span className="font-semibold text-xs text-neutral-200 dark:text-neutral-200">
+                <span className={`font-semibold text-xs ${isDark ? 'text-[#7dd0e4]' : 'text-[#1a5d74]'}`}>
                   {isDark ? 'Dark Mode' : 'Light Mode'}
                 </span>
               </div>
               <div
-                className={`flex items-center p-1 rounded-xl ${
-                  isDark ? 'bg-[#161616]' : 'bg-[#eeeff2]'
+                className={`flex items-center p-1 rounded-xl border ${
+                  isDark ? 'bg-[#151c22] border-[rgba(44,140,168,0.25)]' : 'bg-white border-[#ede4d8] shadow-2xs'
                 }`}
               >
                 <button
@@ -365,8 +365,8 @@ export function DesktopSidebar({
                   aria-label="Light theme"
                   className={`p-1.5 rounded-lg transition-all ${
                     !isDark
-                      ? 'bg-neutral-900 text-white shadow-xs'
-                      : 'text-neutral-400 hover:text-neutral-200'
+                      ? 'bg-[#1a5d74] text-white shadow-xs'
+                      : 'text-neutral-400 hover:text-[#7dd0e4]'
                   }`}
                 >
                   <Sun className="w-3.5 h-3.5" />
@@ -377,8 +377,8 @@ export function DesktopSidebar({
                   aria-label="Dark theme"
                   className={`p-1.5 rounded-lg transition-all ${
                     isDark
-                      ? 'bg-white text-black shadow-xs'
-                      : 'text-neutral-500 hover:text-neutral-900'
+                      ? 'bg-[#1a5d74] text-[#fcf8f2] font-semibold shadow-xs'
+                      : 'text-neutral-400 hover:text-[#1a5d74]'
                   }`}
                 >
                   <Moon className="w-3.5 h-3.5" />

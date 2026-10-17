@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import type { TouchEvent, MouseEvent } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Feather,
   Plus,
@@ -17,6 +17,10 @@ import {
   Layers,
   ChevronDown,
   ChevronUp,
+  LayoutGrid,
+  List,
+  ArrowDownUp,
+  Pin,
 } from 'lucide-react';
 import { NavTab, ThemeMode, NoteItem, TodoSubItem, HomeChipFilter, EntryType } from '../types';
 import { parseTodoItemsFromNote } from './TodoDrawer';
@@ -111,6 +115,8 @@ interface EmptyBodyProps {
   onToggleFavorite?: (noteId: string) => void;
   onUpdateNote?: (updatedNote: NoteItem) => void;
   onReorderNotes?: (reorderedNotes: NoteItem[]) => void;
+  onDuplicateNote?: (note: NoteItem) => void;
+  onExportMarkdown?: (note: NoteItem) => void;
 }
 
 export function isKeyNote(note: NoteItem): boolean {
@@ -362,6 +368,121 @@ function InteractiveNoteContent({
   );
 }
 
+function CompactNoteRow({
+  note,
+  theme,
+  onSelectNote,
+  onToggleTodoItem,
+  onOpenContextMenu,
+  onToggleFavorite,
+}: {
+  key?: React.Key;
+  note: NoteItem;
+  theme: ThemeMode;
+  onSelectNote?: (note: NoteItem) => void;
+  onToggleTodoItem?: (noteId: string, itemId: string) => void;
+  onOpenContextMenu: (note: NoteItem, x: number, y: number) => void;
+  onToggleFavorite?: (id: string) => void;
+}) {
+  const isDark = theme === 'dark';
+  const isPassKey = note.entryType === 'passwords' || !!note.isSafe || !!note.isVault || Boolean(note.password);
+  const isTodo = note.entryType === 'todo' || !!note.isTodo;
+  const isDiary = note.entryType === 'diary' || !!note.isDiary;
+  const todoItems = isTodo ? parseTodoItemsFromNote(note) : [];
+  const completedCount = todoItems.filter((t) => t.completed).length;
+  const safeBadge = isPassKey ? getSafeNoteBadge(note) : null;
+  const SafeIcon = safeBadge?.icon || KeyRound;
+
+  return (
+    <div
+      onClick={() => onSelectNote?.(note)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onOpenContextMenu(note, e.clientX, e.clientY);
+      }}
+      className={`group px-3.5 sm:px-4 py-3 rounded-2xl flex items-center justify-between gap-3.5 cursor-pointer transition-all border ${
+        isDark
+          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)] text-[#fbfaf7] shadow-xs'
+          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 text-neutral-900 shadow-xs'
+      }`}
+    >
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div
+          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+            isTodo
+              ? isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+              : isPassKey
+              ? isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-600'
+              : isDiary
+              ? isDark ? 'bg-purple-500/15 text-purple-400' : 'bg-purple-50 text-purple-600'
+              : isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-neutral-100 text-neutral-700'
+          }`}
+        >
+          {isTodo ? (
+            <ListTodo className="w-4 h-4" />
+          ) : isPassKey ? (
+            <SafeIcon className="w-4 h-4" />
+          ) : isDiary ? (
+            <BookOpen className="w-4 h-4" />
+          ) : (
+            <Feather className="w-4 h-4" />
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="text-xs sm:text-sm font-semibold truncate leading-tight">
+              {note.title || 'Untitled Note'}
+            </h3>
+            {note.isFavorite && (
+              <Bookmark className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-neutral-400 mt-0.5 truncate">
+            <span>{note.date || 'Recent'}</span>
+            {isTodo && todoItems.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{completedCount}/{todoItems.length} done</span>
+              </>
+            )}
+            {note.service && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{note.service}</span>
+              </>
+            )}
+            {note.tags && note.tags.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>#{note.tags[0]}</span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite?.(note.id);
+          }}
+          className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+            note.isFavorite
+              ? 'text-amber-500'
+              : 'text-neutral-400 opacity-0 group-hover:opacity-100 hover:text-neutral-200'
+          }`}
+          title={note.isFavorite ? 'Unpin' : 'Pin'}
+        >
+          <Bookmark className={`w-3.5 h-3.5 ${note.isFavorite ? 'fill-amber-500' : ''}`} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 interface NoteCardProps {
   key?: React.Key;
   note: NoteItem;
@@ -562,12 +683,12 @@ function NoteCard({
         isTouchDevice ? '' : 'cursor-grab active:cursor-grabbing'
       } shadow-xs border select-none ${
         isDragging
-          ? 'scale-[1.03] ring-2 ring-emerald-500 border-emerald-500 shadow-2xl z-30 opacity-95 bg-emerald-500/10'
+          ? 'scale-[1.03] ring-2 ring-[#38a3c2] border-[#38a3c2] shadow-2xl z-30 opacity-95 bg-[#38a3c2]/10'
           : isDragOver
-          ? 'ring-2 ring-emerald-400 border-emerald-400 scale-[0.98] shadow-lg z-20'
+          ? 'ring-2 ring-[#38a3c2] border-[#38a3c2] scale-[0.98] shadow-lg z-20'
           : isDark
-          ? 'bg-[#141416] text-neutral-100 hover:bg-[#18181b] border-neutral-800/80 hover:border-neutral-700/80 hover:shadow-md'
-          : 'bg-white text-neutral-900 hover:bg-[#fafafc] border-neutral-200/80 hover:border-neutral-300 hover:shadow-md'
+          ? 'bg-[#151c22] text-[#fbfaf7] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)] hover:shadow-md'
+          : 'bg-white text-neutral-900 hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 hover:shadow-md'
       }`}
     >
       {/* Drop Target Indicator Bar */}
@@ -799,8 +920,8 @@ function NoteCard({
             <div
               className={`mt-2.5 overflow-hidden rounded-2xl border flex items-center justify-center ${
                 isDark
-                  ? 'border-neutral-800/80 bg-[#181818]'
-                  : 'border-neutral-200/40 bg-neutral-50/50'
+                  ? 'border-neutral-800/80 bg-[#141416]'
+                  : 'border-[#ede4d8] bg-white'
               }`}
             >
               <img
@@ -820,8 +941,8 @@ function NoteCard({
                   key={`pair-img-${note.id}-${i}`}
                   className={`aspect-square rounded-2xl overflow-hidden border ${
                     isDark
-                      ? 'bg-[#181818] border-neutral-800/80'
-                      : 'bg-neutral-50/50 border-neutral-200/40'
+                      ? 'bg-[#141416] border-neutral-800/80'
+                      : 'bg-white border-[#ede4d8]'
                   }`}
                 >
                   <img
@@ -843,8 +964,8 @@ function NoteCard({
                   key={`grid-img-${note.id}-${i}`}
                   className={`relative aspect-square rounded-2xl overflow-hidden border ${
                     isDark
-                      ? 'bg-[#181818] border-neutral-800/80'
-                      : 'bg-neutral-50/50 border-neutral-200/40'
+                      ? 'bg-[#141416] border-neutral-800/80'
+                      : 'bg-white border-[#ede4d8]'
                   }`}
                 >
                   <img
@@ -941,6 +1062,8 @@ export function EmptyBody({
   onToggleFavorite,
   onUpdateNote,
   onReorderNotes,
+  onDuplicateNote,
+  onExportMarkdown,
 }: EmptyBodyProps) {
   const isDark = theme === 'dark';
   const [internalActiveChip, setInternalActiveChip] = useState<HomeChipFilter>('all');
@@ -1346,15 +1469,106 @@ function estimateNoteHeight(note: NoteItem): number {
   return h;
 }
 
+  // View mode: 'grid' | 'list'
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>(() => {
+    try {
+      const saved = localStorage.getItem('memento_view_mode');
+      return saved === 'list' || saved === 'grid' ? saved : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
+
+  const toggleViewMode = () => {
+    triggerHaptic('selection');
+    setViewMode((prev) => {
+      const next = prev === 'grid' ? 'list' : 'grid';
+      try {
+        localStorage.setItem('memento_view_mode', next);
+      } catch {}
+      return next;
+    });
+  };
+
+  // Sort mode: 'newest' | 'oldest' | 'title_asc' | 'title_desc' | 'favorites_first'
+  const [sortOption, setSortOption] = useState<'newest' | 'oldest' | 'title_asc' | 'title_desc' | 'favorites_first'>(() => {
+    try {
+      const saved = localStorage.getItem('memento_sort_option');
+      return (saved as any) || 'newest';
+    } catch {
+      return 'newest';
+    }
+  });
+  const [showSortMenu, setShowSortMenu] = useState(false);
+  const sortMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showSortMenu) return;
+    const handleOutside = (e: any) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target as Node)) {
+        setShowSortMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, [showSortMenu]);
+
+  const handleSelectSort = (opt: 'newest' | 'oldest' | 'title_asc' | 'title_desc' | 'favorites_first') => {
+    triggerHaptic('selection');
+    setSortOption(opt);
+    try {
+      localStorage.setItem('memento_sort_option', opt);
+    } catch {}
+    setShowSortMenu(false);
+  };
+
+  // Sorted notes list
+  const sortedNotes = useMemo(() => {
+    if (isReorderMode) return filteredNotes;
+    const items = [...filteredNotes];
+    switch (sortOption) {
+      case 'oldest':
+        return [...items].reverse();
+      case 'title_asc':
+        return [...items].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+      case 'title_desc':
+        return [...items].sort((a, b) => (b.title || '').localeCompare(a.title || ''));
+      case 'favorites_first':
+        return [...items].sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
+      case 'newest':
+      default:
+        return items;
+    }
+  }, [filteredNotes, sortOption, isReorderMode]);
+
+  const pinnedNotes = useMemo(() => {
+    return sortedNotes.filter((n) => !!n.isFavorite);
+  }, [sortedNotes]);
+
+  const otherNotes = useMemo(() => {
+    return sortedNotes.filter((n) => !n.isFavorite);
+  }, [sortedNotes]);
+
+  const hasSeparatePinned =
+    !isReorderMode &&
+    sortOption !== 'favorites_first' &&
+    activeTab !== 'favorites' &&
+    activeTab !== 'archive' &&
+    pinnedNotes.length > 0 &&
+    otherNotes.length > 0;
+
   const columnCount = useColumnCount();
 
-  // Smart Masonry: Distribute notes dynamically to the shortest column for optimal packing
-  const columnNotes = useMemo(() => {
+  // Smart Masonry: Distribute notes dynamically to shortest column
+  const distributeNotesToColumns = (notesList: NoteItem[]) => {
     const cols: NoteItem[][] = Array.from({ length: columnCount }, () => []);
     const colHeights: number[] = new Array(columnCount).fill(0);
 
-    filteredNotes.forEach((note) => {
-      // Find the column with the minimum accumulated height
+    notesList.forEach((note) => {
       let shortestColIndex = 0;
       let minHeight = colHeights[0];
       for (let i = 1; i < columnCount; i++) {
@@ -1363,55 +1577,311 @@ function estimateNoteHeight(note: NoteItem): number {
           shortestColIndex = i;
         }
       }
-
       cols[shortestColIndex].push(note);
       colHeights[shortestColIndex] += estimateNoteHeight(note);
     });
 
     return cols;
-  }, [filteredNotes, columnCount]);
+  };
+
+  const columnNotes = useMemo(() => {
+    return distributeNotesToColumns(sortedNotes);
+  }, [sortedNotes, columnCount]);
+
+  const pinnedColumnNotes = useMemo(() => {
+    return distributeNotesToColumns(pinnedNotes);
+  }, [pinnedNotes, columnCount]);
+
+  const otherColumnNotes = useMemo(() => {
+    return distributeNotesToColumns(otherNotes);
+  }, [otherNotes, columnCount]);
+
+  const sortLabels: Record<string, string> = {
+    newest: 'Newest first',
+    oldest: 'Oldest first',
+    title_asc: 'Title A–Z',
+    title_desc: 'Title Z–A',
+    favorites_first: 'Pinned first',
+  };
 
   return (
     <main
       ref={scrollContainerRef}
-      className="flex-1 min-h-0 w-full px-3.5 sm:px-5 md:px-8 lg:px-10 pt-3 sm:pt-3.5 md:pt-4 pb-28 md:pb-8 overflow-y-auto overscroll-contain no-scrollbar relative flex flex-col"
+      className="flex-1 min-h-0 w-full px-3.5 sm:px-5 md:px-8 lg:px-10 pt-2 sm:pt-3 md:pt-3.5 pb-28 md:pb-8 overflow-y-auto overscroll-contain no-scrollbar relative flex flex-col"
     >
-      {/* Content Area: Masonry Cards Grid OR Clean Empty State */}
+      {/* Top Subtle Control Bar: Note Count, Sort Menu, Grid/List Switcher */}
+      {filteredNotes.length > 0 && !isReorderMode && (
+        <div className="flex items-center justify-between py-2 mb-2 select-none">
+          <div className="flex items-center gap-2 text-xs font-medium text-neutral-400">
+            <span>{filteredNotes.length} {filteredNotes.length === 1 ? 'note' : 'notes'}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {/* Sort Dropdown */}
+            <div className="relative" ref={sortMenuRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setShowSortMenu((prev) => !prev);
+                }}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer border ${
+                  isDark
+                    ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.2)] text-[#c3ccd4] hover:text-[#38a3c2]'
+                    : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-[#1a5d74] shadow-xs'
+                }`}
+                title="Change sort order"
+              >
+                <ArrowDownUp className="w-3.5 h-3.5 text-neutral-400" />
+                <span className="hidden sm:inline">{sortLabels[sortOption] || 'Sort'}</span>
+              </button>
+
+              <AnimatePresence>
+                {showSortMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.12 }}
+                    className={`absolute right-0 top-full mt-1.5 w-44 rounded-2xl p-1.5 shadow-2xl border z-40 backdrop-blur-xl ${
+                      isDark
+                        ? 'bg-[#151c22]/98 border-[rgba(56,163,194,0.25)] text-[#fbfaf7] shadow-black/80'
+                        : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-neutral-800 shadow-xl'
+                    }`}
+                  >
+                    {(['newest', 'oldest', 'title_asc', 'title_desc', 'favorites_first'] as const).map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => handleSelectSort(opt)}
+                        className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center justify-between text-left transition-colors cursor-pointer ${
+                          sortOption === opt
+                            ? isDark
+                              ? 'bg-[#1b232a] text-[#38a3c2] font-semibold border border-[rgba(56,163,194,0.25)]'
+                              : 'bg-[#f4bebb]/30 text-[#1a5d74] font-semibold border border-[#f4bebb]/60'
+                            : isDark
+                            ? 'hover:bg-[#1b232a]/60 text-[#c3ccd4] hover:text-white'
+                            : 'hover:bg-[#ede4d8]/60 text-neutral-600 hover:text-neutral-900'
+                        }`}
+                      >
+                        <span>{sortLabels[opt]}</span>
+                        {sortOption === opt && <Check className="w-3.5 h-3.5 text-[#38a3c2] dark:text-[#38a3c2] stroke-[2.5]" />}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* View Mode Toggle Button */}
+            <button
+              type="button"
+              onClick={toggleViewMode}
+              className={`p-1.5 rounded-xl transition-colors cursor-pointer border ${
+                isDark
+                  ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.2)] text-[#c3ccd4] hover:text-[#38a3c2]'
+                  : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-[#1a5d74] shadow-xs'
+              }`}
+              title={viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'}
+            >
+              {viewMode === 'grid' ? (
+                <List className="w-4 h-4 text-neutral-400" />
+              ) : (
+                <LayoutGrid className="w-4 h-4 text-neutral-400" />
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Content Area: Masonry Cards Grid OR List View OR Clean Empty State */}
       {filteredNotes.length > 0 ? (
-        <div
-          className="grid gap-3 md:gap-3.5 items-start"
-          style={{
-            gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
-          }}
-        >
-          {columnNotes.map((col, colIndex) => (
-            <div key={`col-${colIndex}`} className="flex flex-col gap-3 md:gap-3.5 min-w-0">
-              {col.map((note, noteIdx) => (
-                <NoteCard
-                  key={`card-${note.id || 'note'}-${noteIdx}`}
-                  note={note}
-                  theme={theme}
-                  onSelectNote={onSelectNote}
-                  onToggleTodoItem={onToggleTodoItem}
-                  onOpenContextMenu={handleOpenContextMenu}
-                  onUpdateNote={onUpdateNote}
-                  isReorderMode={isReorderMode}
-                  isDragging={note.id === draggedNoteId}
-                  isDragOver={note.id === dragOverNoteId}
-                  suppressCardClickUntil={suppressCardClickUntilRef.current}
-                  onDragStartCard={handleDragStartCard}
-                  onDragOverCard={handleDragOverCard}
-                  onDragLeaveCard={handleDragLeaveCard}
-                  onDropCard={handleDropCard}
-                  onDragEndCard={handleDragEndCard}
-                  onTouchStartCard={handleTouchStartCard}
-                  onTouchMoveCard={handleTouchMoveCard}
-                  onTouchEndCard={handleTouchEndCard}
-                />
+        viewMode === 'list' ? (
+          /* COMPACT LIST VIEW */
+          <div className="space-y-4">
+            {hasSeparatePinned ? (
+              <>
+                {/* Pinned section in list view */}
+                <div>
+                  <div className="flex items-center gap-1.5 px-1 pb-2 text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">
+                    <Pin className="w-3 h-3 text-amber-500 fill-amber-500" />
+                    <span>Pinned</span>
+                  </div>
+                  <div className="space-y-2">
+                    {pinnedNotes.map((note) => (
+                      <CompactNoteRow
+                        key={`list-pinned-${note.id}`}
+                        note={note}
+                        theme={theme}
+                        onSelectNote={onSelectNote}
+                        onToggleTodoItem={onToggleTodoItem}
+                        onOpenContextMenu={handleOpenContextMenu}
+                        onToggleFavorite={onToggleFavorite}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Others section in list view */}
+                <div>
+                  <div className="px-1 pb-2 pt-2 text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">
+                    <span>Others</span>
+                  </div>
+                  <div className="space-y-2">
+                    {otherNotes.map((note) => (
+                      <CompactNoteRow
+                        key={`list-other-${note.id}`}
+                        note={note}
+                        theme={theme}
+                        onSelectNote={onSelectNote}
+                        onToggleTodoItem={onToggleTodoItem}
+                        onOpenContextMenu={handleOpenContextMenu}
+                        onToggleFavorite={onToggleFavorite}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="space-y-2">
+                {sortedNotes.map((note) => (
+                  <CompactNoteRow
+                    key={`list-${note.id}`}
+                    note={note}
+                    theme={theme}
+                    onSelectNote={onSelectNote}
+                    onToggleTodoItem={onToggleTodoItem}
+                    onOpenContextMenu={handleOpenContextMenu}
+                    onToggleFavorite={onToggleFavorite}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* MASONRY GRID VIEW */
+          hasSeparatePinned ? (
+            <div className="space-y-6">
+              {/* Pinned Section */}
+              <div>
+                <div className="flex items-center gap-1.5 px-1 pb-2 text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">
+                  <Pin className="w-3 h-3 text-amber-500 fill-amber-500" />
+                  <span>Pinned</span>
+                </div>
+                <div
+                  className="grid gap-3 md:gap-3.5 items-start"
+                  style={{
+                    gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {pinnedColumnNotes.map((col, colIndex) => (
+                    <div key={`pinned-col-${colIndex}`} className="flex flex-col gap-3 md:gap-3.5 min-w-0">
+                      {col.map((note, noteIdx) => (
+                        <NoteCard
+                          key={`card-pinned-${note.id}-${noteIdx}`}
+                          note={note}
+                          theme={theme}
+                          onSelectNote={onSelectNote}
+                          onToggleTodoItem={onToggleTodoItem}
+                          onOpenContextMenu={handleOpenContextMenu}
+                          onUpdateNote={onUpdateNote}
+                          isReorderMode={isReorderMode}
+                          isDragging={note.id === draggedNoteId}
+                          isDragOver={note.id === dragOverNoteId}
+                          suppressCardClickUntil={suppressCardClickUntilRef.current}
+                          onDragStartCard={handleDragStartCard}
+                          onDragOverCard={handleDragOverCard}
+                          onDragLeaveCard={handleDragLeaveCard}
+                          onDropCard={handleDropCard}
+                          onDragEndCard={handleDragEndCard}
+                          onTouchStartCard={handleTouchStartCard}
+                          onTouchMoveCard={handleTouchMoveCard}
+                          onTouchEndCard={handleTouchEndCard}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Others Section */}
+              <div>
+                <div className="px-1 pb-2 text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">
+                  <span>Others</span>
+                </div>
+                <div
+                  className="grid gap-3 md:gap-3.5 items-start"
+                  style={{
+                    gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {otherColumnNotes.map((col, colIndex) => (
+                    <div key={`other-col-${colIndex}`} className="flex flex-col gap-3 md:gap-3.5 min-w-0">
+                      {col.map((note, noteIdx) => (
+                        <NoteCard
+                          key={`card-other-${note.id}-${noteIdx}`}
+                          note={note}
+                          theme={theme}
+                          onSelectNote={onSelectNote}
+                          onToggleTodoItem={onToggleTodoItem}
+                          onOpenContextMenu={handleOpenContextMenu}
+                          onUpdateNote={onUpdateNote}
+                          isReorderMode={isReorderMode}
+                          isDragging={note.id === draggedNoteId}
+                          isDragOver={note.id === dragOverNoteId}
+                          suppressCardClickUntil={suppressCardClickUntilRef.current}
+                          onDragStartCard={handleDragStartCard}
+                          onDragOverCard={handleDragOverCard}
+                          onDragLeaveCard={handleDragLeaveCard}
+                          onDropCard={handleDropCard}
+                          onDragEndCard={handleDragEndCard}
+                          onTouchStartCard={handleTouchStartCard}
+                          onTouchMoveCard={handleTouchMoveCard}
+                          onTouchEndCard={handleTouchEndCard}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              className="grid gap-3 md:gap-3.5 items-start"
+              style={{
+                gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))`,
+              }}
+            >
+              {columnNotes.map((col, colIndex) => (
+                <div key={`col-${colIndex}`} className="flex flex-col gap-3 md:gap-3.5 min-w-0">
+                  {col.map((note, noteIdx) => (
+                    <NoteCard
+                      key={`card-${note.id || 'note'}-${noteIdx}`}
+                      note={note}
+                      theme={theme}
+                      onSelectNote={onSelectNote}
+                      onToggleTodoItem={onToggleTodoItem}
+                      onOpenContextMenu={handleOpenContextMenu}
+                      onUpdateNote={onUpdateNote}
+                      isReorderMode={isReorderMode}
+                      isDragging={note.id === draggedNoteId}
+                      isDragOver={note.id === dragOverNoteId}
+                      suppressCardClickUntil={suppressCardClickUntilRef.current}
+                      onDragStartCard={handleDragStartCard}
+                      onDragOverCard={handleDragOverCard}
+                      onDragLeaveCard={handleDragLeaveCard}
+                      onDropCard={handleDropCard}
+                      onDragEndCard={handleDragEndCard}
+                      onTouchStartCard={handleTouchStartCard}
+                      onTouchMoveCard={handleTouchMoveCard}
+                      onTouchEndCard={handleTouchEndCard}
+                    />
+                  ))}
+                </div>
               ))}
             </div>
-          ))}
-        </div>
+          )
+        )
       ) : (
         <div
           id="empty-body"
@@ -1426,8 +1896,8 @@ function estimateNoteHeight(note: NoteItem): number {
             <div
               className={`w-13 h-13 rounded-full flex items-center justify-center mb-3.5 transition-colors ${
                 isDark
-                  ? 'bg-[#18181b] text-neutral-400 border border-neutral-800/80 shadow-xs'
-                  : 'bg-[#eeeff2] text-neutral-600 border border-neutral-200/80 shadow-xs'
+                  ? 'bg-[rgba(56,163,194,0.15)] text-[#38a3c2] border border-[rgba(56,163,194,0.25)]'
+                  : 'bg-[#f4bebb]/30 text-[#1a5d74] border border-[#ede4d8] shadow-xs'
               }`}
             >
               <Icon className="w-5.5 h-5.5 stroke-[1.7]" />
@@ -1435,7 +1905,7 @@ function estimateNoteHeight(note: NoteItem): number {
 
             <h2
               className={`text-base sm:text-lg font-semibold tracking-tight ${
-                isDark ? 'text-neutral-200' : 'text-neutral-800'
+                isDark ? 'text-[#fbfaf7]' : 'text-neutral-800'
               }`}
             >
               {emptyState.title}
@@ -1453,10 +1923,10 @@ function estimateNoteHeight(note: NoteItem): number {
               <button
                 type="button"
                 onClick={() => onOpenNewNote(emptyState.typeToCreate)}
-                className={`mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium active:scale-95 transition-all shadow-xs cursor-pointer ${
+                className={`mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold active:scale-95 transition-all shadow-xs cursor-pointer ${
                   isDark
-                    ? 'bg-[#18181b] hover:bg-[#222226] text-neutral-300 hover:text-white border border-neutral-800'
-                    : 'bg-[#eeeff2] hover:bg-[#e4e6ea] text-neutral-700 hover:text-neutral-900 border border-neutral-200'
+                    ? 'bg-[#38a3c2] hover:bg-[#38a3c2]/90 text-[#091216] border border-[#38a3c2]/40 shadow-cyan-950/20'
+                    : 'bg-[#1a5d74] hover:bg-[#154b5e] text-white border border-[#1a5d74] shadow-[#1a5d74]/20'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -1477,6 +1947,8 @@ function estimateNoteHeight(note: NoteItem): number {
         onEdit={(note) => onEditNote?.(note)}
         onDelete={(id) => onDeleteNote?.(id)}
         onToggleFavorite={(id) => onToggleFavorite?.(id)}
+        onDuplicate={(note) => onDuplicateNote?.(note)}
+        onExportMarkdown={(note) => onExportMarkdown?.(note)}
       />
     </main>
   );

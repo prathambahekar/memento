@@ -93,11 +93,11 @@ export function SubDrawerMoreMenu({
         className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-all ${
           isOpen
             ? isDark
-              ? 'bg-[#2a2a2a] text-white'
-              : 'bg-neutral-200 text-neutral-900'
+              ? 'bg-[#1b232a] text-[#7dd0e4] border border-[#1a5d74]/50'
+              : 'bg-white text-[#1a5d74] border border-[#ede4d8] shadow-xs ring-2 ring-[#f4bebb]/40'
             : isDark
-            ? 'bg-[#1e1e1e] text-neutral-400 hover:text-white'
-            : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900'
+            ? 'bg-[#151c22] text-[#c3ccd4] hover:text-[#fcf8f2] hover:bg-[#1b232a] border border-[rgba(44,140,168,0.22)] shadow-2xs'
+            : 'bg-[#faf6f0] hover:bg-white text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8] shadow-2xs'
         }`}
       >
         <MoreHorizontal className="w-4 h-4" />
@@ -113,8 +113,8 @@ export function SubDrawerMoreMenu({
             transition={{ duration: 0.14, ease: 'easeOut' }}
             className={`absolute right-0 top-full mt-2 z-50 w-48 rounded-2xl p-1.5 shadow-2xl border ${
               isDark
-                ? 'bg-[#18181b] border-neutral-800 text-neutral-200 shadow-black/80'
-                : 'bg-white border-neutral-200 text-neutral-800 shadow-xl'
+                ? 'bg-[#161e24] border-[rgba(44,140,168,0.25)] text-[#fcf8f2] shadow-[0_16px_40px_rgba(0,0,0,0.8)]'
+                : 'bg-[#fcf8f2] border-[#ede4d8] text-neutral-800 shadow-[0_12px_36px_rgba(26,93,116,0.12)]'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -126,15 +126,17 @@ export function SubDrawerMoreMenu({
                   onClick={() => handleAction(onToggleFavorite)}
                   className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#27272a] text-neutral-200 active:bg-[#3f3f46]'
-                      : 'hover:bg-neutral-100 text-neutral-800 active:bg-neutral-200'
+                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#222d36]'
+                      : 'hover:bg-white text-neutral-800 hover:text-[#1a5d74] active:bg-[#faf6f0]'
                   }`}
                 >
                   <Bookmark
                     className={`w-4 h-4 stroke-[2] ${
                       isFavorite
                         ? 'text-amber-500 fill-amber-500'
-                        : 'text-neutral-400 dark:text-neutral-400'
+                        : isDark
+                        ? 'text-[#8899a6]'
+                        : 'text-neutral-400'
                     }`}
                   />
                   <span>{isFavorite ? 'Remove from Fav' : 'Add to Fav'}</span>
@@ -148,14 +150,14 @@ export function SubDrawerMoreMenu({
                   onClick={handleCopy}
                   className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#27272a] text-neutral-200 active:bg-[#3f3f46]'
-                      : 'hover:bg-neutral-100 text-neutral-800 active:bg-neutral-200'
+                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#222d36]'
+                      : 'hover:bg-white text-neutral-800 hover:text-[#1a5d74] active:bg-[#faf6f0]'
                   }`}
                 >
                   {hasCopied ? (
                     <Check className="w-4 h-4 text-emerald-500 stroke-[2.5]" />
                   ) : (
-                    <Copy className="w-4 h-4 text-neutral-400 dark:text-neutral-400 stroke-[2]" />
+                    <Copy className={`w-4 h-4 stroke-[2] ${isDark ? 'text-[#7dd0e4]' : 'text-[#1a5d74]'}`} />
                   )}
                   <span>{hasCopied ? 'Copied!' : copyLabel}</span>
                 </button>
@@ -169,11 +171,11 @@ export function SubDrawerMoreMenu({
                   onClick={() => handleAction(onEdit)}
                   className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#27272a] text-neutral-200 active:bg-[#3f3f46]'
-                      : 'hover:bg-neutral-100 text-neutral-800 active:bg-neutral-200'
+                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#222d36]'
+                      : 'hover:bg-white text-neutral-800 hover:text-[#1a5d74] active:bg-[#faf6f0]'
                   }`}
                 >
-                  <Pencil className="w-4 h-4 text-neutral-400 dark:text-neutral-400 stroke-[2]" />
+                  <Pencil className={`w-4 h-4 stroke-[2] ${isDark ? 'text-[#8899a6]' : 'text-[#1a5d74]'}`} />
                   <span>Edit</span>
                 </button>
               )}

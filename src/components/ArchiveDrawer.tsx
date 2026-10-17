@@ -55,14 +55,14 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[85vh] md:max-h-[80vh] overflow-hidden transition-colors ${
-              isDark ? 'bg-[#121212] text-white' : 'bg-[#ffffff] text-neutral-900'
+              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
             }`}
           >
             {/* Top drag handle (mobile only) */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -83,7 +83,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                   <div className="flex items-center gap-2">
                     <h2
                       className={`text-lg font-bold tracking-tight leading-tight truncate ${
-                        isDark ? 'text-white' : 'text-neutral-900'
+                        isDark ? 'text-[#fbfaf7]' : 'text-neutral-900'
                       }`}
                     >
                       Archive
@@ -91,8 +91,8 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                     <span
                       className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
                         isDark
-                          ? 'bg-[#1e1e1e] text-neutral-400'
-                          : 'bg-neutral-100 text-neutral-600'
+                          ? 'bg-[#1b232a] text-[#38a3c2]'
+                          : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                       }`}
                     >
                       {archivedLists.length} list{archivedLists.length === 1 ? '' : 's'}
@@ -100,7 +100,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                   </div>
                   <p
                     className={`text-xs mt-0.5 ${
-                      isDark ? 'text-neutral-400' : 'text-neutral-500'
+                      isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                     }`}
                   >
                     Past daily lists and archived todo collections
@@ -117,8 +117,8 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                 }}
                 className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                   isDark
-                    ? 'bg-[#1e1e1e] text-neutral-400 hover:text-white'
-                    : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7] border border-[rgba(56,163,194,0.18)]'
+                    : 'bg-[#fcf8f2] text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8]'
                 }`}
                 aria-label="Close archive drawer"
               >
@@ -142,8 +142,8 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                     <div
                       className={`w-14 h-14 rounded-full flex items-center justify-center mb-3.5 transition-colors shadow-xs ${
                         isDark
-                          ? 'bg-[#18181b] text-neutral-400 border border-neutral-800/80'
-                          : 'bg-[#eeeff2] text-neutral-600 border border-neutral-200/80'
+                          ? 'bg-[#151c22] text-[#38a3c2] border border-[rgba(56,163,194,0.2)]'
+                          : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                       }`}
                     >
                       <Archive className="w-6 h-6 stroke-[1.7]" />
@@ -151,7 +151,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
 
                     <h3
                       className={`text-base font-semibold tracking-tight ${
-                        isDark ? 'text-neutral-200' : 'text-neutral-800'
+                        isDark ? 'text-[#fbfaf7]' : 'text-neutral-800'
                       }`}
                     >
                       Archive is empty
@@ -159,7 +159,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
 
                     <p
                       className={`text-xs mt-1.5 leading-relaxed max-w-[250px] ${
-                        isDark ? 'text-neutral-500' : 'text-neutral-400'
+                        isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'
                       }`}
                     >
                       Archived todo lists and past daily items will be preserved here safely.
@@ -181,8 +181,8 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                       }}
                       className={`group w-full p-3.5 sm:p-4 rounded-[22px] cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between gap-3 border shadow-xs select-none ${
                         isDark
-                          ? 'bg-[#141416] hover:bg-[#18181b] border-neutral-800/80 hover:border-neutral-700/80 text-neutral-100'
-                          : 'bg-white hover:bg-[#fafafc] border-neutral-200/80 hover:border-neutral-300 text-neutral-900'
+                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.32)] text-[#fbfaf7]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 text-neutral-900'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -193,8 +193,8 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                                 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
                                 : 'bg-emerald-50 text-emerald-600 border border-emerald-200/70'
                               : isDark
-                              ? 'bg-[#1e1e1e] text-neutral-400 border border-neutral-800/80'
-                              : 'bg-neutral-100 text-neutral-600 border border-neutral-200/80'
+                              ? 'bg-[#1b232a] text-[#38a3c2] border border-[rgba(56,163,194,0.22)]'
+                              : 'bg-[#faf6f0] text-neutral-600 border border-[#ede4d8]'
                           }`}
                         >
                           <Archive className="w-4.5 h-4.5 stroke-[1.8]" />

@@ -84,7 +84,7 @@ export function TopBar({
   return (
     <header
       className={`shrink-0 z-30 w-full transition-colors duration-200 ${
-        isDark ? 'bg-[#09090b]' : 'bg-[#f4f4f6]'
+        isDark ? 'bg-[#0e1317]' : 'bg-[#fcf8f2]'
       }`}
     >
       {/* Top Row: Brand / Section Title, Desktop Search Bar, Search Button */}
@@ -94,7 +94,7 @@ export function TopBar({
           {/* Mobile brand title */}
           <h1
             className={`text-2xl font-semibold tracking-tight select-none md:hidden ${
-              isDark ? 'text-white' : 'text-neutral-900'
+              isDark ? 'text-[#fbfaf7]' : 'text-[#1a5d74]'
             }`}
           >
             memento
@@ -104,7 +104,7 @@ export function TopBar({
           <div className="hidden md:flex items-center gap-2.5">
             <h2
               className={`text-xl font-bold tracking-tight select-none ${
-                isDark ? 'text-white' : 'text-neutral-900'
+                isDark ? 'text-[#fbfaf7]' : 'text-[#1a5d74]'
               }`}
             >
               {currentTitle}
@@ -117,15 +117,15 @@ export function TopBar({
           <div
             className={`flex items-center gap-2.5 px-4 h-10 lg:h-11 rounded-full w-full transition-all duration-200 group border shadow-xs ${
               isDark
-                ? 'bg-[#151515] hover:bg-[#1a1a1a] border-neutral-800/80 focus-within:border-neutral-600 focus-within:bg-[#181818] focus-within:ring-2 focus-within:ring-white/5'
-                : 'bg-[#eeeff2] hover:bg-[#e6e8ed] border-neutral-200/70 focus-within:border-neutral-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-black/5'
+                ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(44,140,168,0.25)] focus-within:border-[#1a5d74] focus-within:bg-[#151c22] focus-within:ring-2 focus-within:ring-[#1a5d74]/25'
+                : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] focus-within:border-[#1a5d74] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1a5d74]/15'
             }`}
           >
             <Search
               className={`w-4.5 h-4.5 shrink-0 transition-colors ${
                 isDark
-                  ? 'text-neutral-500 group-focus-within:text-neutral-200'
-                  : 'text-neutral-400 group-focus-within:text-neutral-800'
+                  ? 'text-[#7dd0e4] group-focus-within:text-[#7dd0e4]'
+                  : 'text-[#1a5d74]/70 group-focus-within:text-[#1a5d74]'
               }`}
               strokeWidth={2}
             />
@@ -137,7 +137,7 @@ export function TopBar({
               placeholder="Search notes, checklists, keys..."
               className={`w-full bg-transparent text-sm font-normal outline-none transition-colors ${
                 isDark
-                  ? 'text-white placeholder-neutral-500'
+                  ? 'text-[#fcf8f2] placeholder-neutral-500'
                   : 'text-neutral-900 placeholder-neutral-400'
               }`}
             />
@@ -171,8 +171,8 @@ export function TopBar({
             aria-label="Open search menu"
             className={`md:hidden w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-all ${
               isDark
-                ? 'text-neutral-300 hover:text-white bg-[#181818] hover:bg-[#222222]'
-                : 'text-neutral-700 hover:text-neutral-900 bg-[#ebecef] hover:bg-[#e2e3e7]'
+                ? 'text-[#7dd0e4] hover:text-[#fcf8f2] bg-[#151c22] hover:bg-[#1b232a] border border-[rgba(44,140,168,0.25)]'
+                : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
             }`}
           >
             <Search className="w-5 h-5" strokeWidth={2} />
@@ -200,22 +200,22 @@ export function TopBar({
                   className={`h-8 sm:h-8.5 px-3 sm:px-3.5 rounded-full inline-flex items-center gap-1.5 shrink-0 text-xs sm:text-[13px] font-medium tracking-tight active:scale-95 transition-all duration-150 cursor-pointer select-none ${
                     isActive
                       ? isDark
-                        ? 'bg-neutral-100 text-neutral-950 font-semibold shadow-xs'
-                        : 'bg-neutral-900 text-white font-semibold shadow-xs'
+                        ? 'bg-[#1a5d74] text-[#fcf8f2] font-semibold border border-[#2d85a0]/50 shadow-sm'
+                        : 'bg-[#1a5d74] text-white font-semibold shadow-xs'
                       : isDark
-                      ? 'bg-[#18181b] hover:bg-[#222226] text-neutral-400 hover:text-neutral-200 border border-neutral-800/80'
-                      : 'bg-[#eeeff2] hover:bg-[#e4e6ea] text-neutral-600 hover:text-neutral-900 border border-neutral-200/80'
+                      ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] border border-[rgba(44,140,168,0.22)]'
+                      : 'bg-white hover:bg-[#faf6f0] text-neutral-700 hover:text-[#1a5d74] border border-[#ede4d8] shadow-2xs'
                   }`}
                 >
                   <ChipIcon
                     className={`w-3.5 h-3.5 stroke-[2] shrink-0 transition-colors ${
                       isActive
                         ? isDark
-                          ? 'text-neutral-950'
+                          ? 'text-[#fcf8f2]'
                           : 'text-white'
                         : isDark
-                        ? 'text-neutral-400'
-                        : 'text-neutral-500'
+                        ? 'text-[#7dd0e4]'
+                        : 'text-[#1a5d74]'
                     }`}
                   />
                   <span className="whitespace-nowrap">{chip.label}</span>
@@ -223,11 +223,11 @@ export function TopBar({
                     className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none transition-colors ${
                       isActive
                         ? isDark
-                          ? 'bg-neutral-950/15 text-neutral-950'
+                          ? 'bg-[#f4bebb]/25 text-[#f4bebb]'
                           : 'bg-white/20 text-white'
                         : isDark
-                        ? 'bg-neutral-800 text-neutral-400'
-                        : 'bg-neutral-300/70 text-neutral-600'
+                        ? 'bg-[rgba(44,140,168,0.22)] text-[#f4bebb]'
+                        : 'bg-[#f4bebb]/40 text-[#1a5d74] font-bold'
                     }`}
                   >
                     {count}

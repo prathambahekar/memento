@@ -1359,15 +1359,15 @@ export function DiaryDrawer({
                 ? { duration: 0.18, ease: [0.16, 1, 0.3, 1] }
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
-            className={`relative w-full max-w-lg md:max-w-2xl mx-auto rounded-t-[32px] md:rounded-[36px] pt-3 md:pt-6 pb-3 px-5 md:px-8 shadow-2xl flex flex-col h-[94vh] md:h-[90vh] overflow-hidden transition-colors border border-neutral-200/70 dark:border-white/[0.08] ${
-              isDark ? 'bg-[#121215] text-white shadow-black/70' : 'bg-[#ffffff] text-neutral-900 shadow-xl'
+            className={`relative w-full max-w-lg md:max-w-2xl mx-auto rounded-t-[32px] md:rounded-[36px] pt-3 md:pt-6 pb-3 px-5 md:px-8 shadow-2xl flex flex-col h-[94vh] md:h-[90vh] overflow-hidden transition-colors border ${
+              isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)] shadow-black/80' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8] shadow-xl'
             }`}
           >
             {/* Top Drag Handle for mobile */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                  isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>

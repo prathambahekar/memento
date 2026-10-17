@@ -137,14 +137,14 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
           exit={{ opacity: 0, y: 16, scale: 0.96 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           className={`relative w-full max-w-md mx-auto rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden ${
-            isDark ? 'bg-[#121212] text-white' : 'bg-white text-neutral-900'
+            isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-neutral-900 border border-[#ede4d8]'
           }`}
         >
           {/* Mobile drag handle */}
           <div className="sm:hidden flex justify-center pb-1">
             <div
               className={`w-9 h-1 rounded-full ${
-                isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
               }`}
             />
           </div>
@@ -161,8 +161,8 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
               onClick={onClose}
               className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center shrink-0 active:scale-95 transition-all ${
                 isDark
-                  ? 'bg-[#1e1e1e] text-neutral-400 hover:text-white'
-                  : 'bg-[#f0f1f4] text-neutral-600 hover:text-neutral-900'
+                  ? 'bg-[#1b232a] text-[#c3ccd4] hover:text-white'
+                  : 'bg-[#faf6f0] text-neutral-600 hover:text-neutral-900 border border-[#ede4d8]'
               }`}
               aria-label="Close dialog"
             >
@@ -174,10 +174,10 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
           {allLists.length > 3 && (
             <div className="my-1.5">
               <div
-                className={`flex items-center gap-2 px-3 py-2 rounded-2xl ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-2xl border ${
                   isDark
-                    ? 'bg-[#181818] text-white'
-                    : 'bg-[#f0f1f4] text-neutral-900'
+                    ? 'bg-[#151c22] border-[rgba(56,163,194,0.2)] text-[#fbfaf7]'
+                    : 'bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                 }`}
               >
                 <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
@@ -209,16 +209,16 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
               <button
                 type="button"
                 onClick={handleSelectOthers}
-                className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all text-left cursor-pointer active:scale-[0.99] ${
+                className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all text-left cursor-pointer active:scale-[0.99] border ${
                   isDark
-                    ? 'bg-[#181818] hover:bg-[#202020]'
-                    : 'bg-[#f4f5f8] hover:bg-[#eceef2]'
+                    ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)]'
+                    : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] shadow-xs'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+                      isDark ? 'bg-[rgba(56,163,194,0.15)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                     }`}
                   >
                     <ListTodo className="w-4 h-4 stroke-[2.2]" />
@@ -226,7 +226,7 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs sm:text-sm font-semibold truncate">Others</span>
-                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+                      <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#f4bebb]/30 text-[#1a5d74] dark:bg-[rgba(56,163,194,0.18)] dark:text-[#38a3c2]">
                         Default
                       </span>
                     </div>
@@ -241,7 +241,7 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
                 </div>
                 <div
                   className={`text-[11px] font-medium px-2 py-1 rounded-lg ${
-                    isDark ? 'text-neutral-400' : 'text-neutral-500'
+                    isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'
                   }`}
                 >
                   Select
@@ -252,16 +252,16 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
               <button
                 type="button"
                 onClick={handleSelectUnnamed}
-                className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all text-left cursor-pointer active:scale-[0.99] ${
+                className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all text-left cursor-pointer active:scale-[0.99] border ${
                   isDark
-                    ? 'bg-[#181818] hover:bg-[#202020]'
-                    : 'bg-[#f4f5f8] hover:bg-[#eceef2]'
+                    ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)]'
+                    : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] shadow-xs'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+                      isDark ? 'bg-[rgba(56,163,194,0.15)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                     }`}
                   >
                     <Folder className="w-4 h-4 stroke-[2]" />
@@ -279,7 +279,7 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
                 </div>
                 <div
                   className={`text-[11px] font-medium px-2 py-1 rounded-lg ${
-                    isDark ? 'text-neutral-400' : 'text-neutral-500'
+                    isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'
                   }`}
                 >
                   Select
@@ -291,7 +291,7 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
             {filteredUserLists.length > 0 && (
               <div className="pt-2">
                 <div className="px-1 pb-1.5 flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'}`}>
                     Your Lists
                   </span>
                   <span className="text-[10px] text-neutral-500">
@@ -309,16 +309,16 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
                         key={list.id}
                         type="button"
                         onClick={() => handleSelectExisting(list.id)}
-                        className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all text-left cursor-pointer active:scale-[0.99] ${
+                        className={`w-full flex items-center justify-between p-3 rounded-2xl transition-all text-left cursor-pointer active:scale-[0.99] border ${
                           isDark
-                            ? 'bg-[#181818] hover:bg-[#202020]'
-                            : 'bg-[#f4f5f8] hover:bg-[#eceef2]'
+                            ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)]'
+                            : 'bg-[#fcf8f2] hover:bg-[#faf6f0] border-[#ede4d8]'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
                             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                              isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+                              isDark ? 'bg-[rgba(56,163,194,0.15)] text-[#38a3c2]' : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                             }`}
                           >
                             <IconComp className="w-4 h-4 stroke-[2]" />
@@ -339,7 +339,7 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
 
                         <span
                           className={`text-[11px] font-medium px-2 py-0.5 rounded-lg ${
-                            isDark ? 'bg-neutral-800/60 text-neutral-400' : 'bg-neutral-200/60 text-neutral-600'
+                            isDark ? 'bg-[#1b232a] text-[#38a3c2]' : 'bg-[#ede4d8] text-[#1a5d74]'
                           }`}
                         >
                           Select
@@ -357,23 +357,23 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsCreatingNew(true)}
-                  className={`w-full flex items-center gap-2.5 p-3 rounded-2xl transition-all cursor-pointer ${
+                  className={`w-full flex items-center gap-2.5 p-3 rounded-2xl transition-all cursor-pointer border ${
                     isDark
-                      ? 'bg-[#181818] hover:bg-[#202020] text-neutral-300'
-                      : 'bg-[#f4f5f8] hover:bg-[#eceef2] text-neutral-700'
+                      ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#38a3c2] border-[rgba(56,163,194,0.18)]'
+                      : 'bg-[#faf6f0] hover:bg-[#ede4d8] text-[#1a5d74] border-[#ede4d8]'
                   }`}
                 >
-                  <FolderPlus className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <FolderPlus className="w-4 h-4 shrink-0" />
                   <span className="text-xs sm:text-sm font-medium">Create a new list...</span>
                 </button>
               ) : (
                 <form
                   onSubmit={handleCreateNewSubmit}
-                  className={`p-3 rounded-2xl ${
-                    isDark ? 'bg-[#181818]' : 'bg-[#f4f5f8]'
+                  className={`p-3 rounded-2xl border ${
+                    isDark ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)]' : 'bg-[#faf6f0] border-[#ede4d8]'
                   }`}
                 >
-                  <div className="text-xs font-semibold text-emerald-500 mb-2">New List Name</div>
+                  <div className={`text-xs font-semibold mb-2 ${isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'}`}>New List Name</div>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -383,14 +383,14 @@ export const TaskListSelectModal: React.FC<TaskListSelectModalProps> = ({
                       placeholder="e.g. Vacation Packing, Books..."
                       className={`flex-1 text-xs sm:text-sm px-3 py-1.5 rounded-xl border focus:outline-none ${
                         isDark
-                          ? 'bg-[#121214] border-neutral-700 text-white placeholder:text-neutral-500'
-                          : 'bg-neutral-50 border-neutral-300 text-neutral-900 placeholder:text-neutral-400'
+                          ? 'bg-[#12181d] border-[rgba(56,163,194,0.25)] text-[#fbfaf7] placeholder:text-neutral-500'
+                          : 'bg-white border-[#ede4d8] text-neutral-900 placeholder:text-neutral-400'
                       }`}
                     />
                     <button
                       type="submit"
                       disabled={!newListName.trim()}
-                      className="h-8 px-3 rounded-xl bg-emerald-500 text-white text-xs font-medium active:scale-95 disabled:opacity-40"
+                      className="h-8 px-3 rounded-xl bg-[#1a5d74] dark:bg-[#38a3c2] text-white dark:text-[#091216] text-xs font-semibold active:scale-95 disabled:opacity-40"
                     >
                       Create
                     </button>

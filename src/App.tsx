@@ -34,12 +34,23 @@ import {
 } from './lib/capacitor';
 import { detectTodoIcon } from './lib/todoIcons';
 import { formatDateToISO } from './lib/formatters';
+import { getShowcaseSampleNotes } from './lib/sampleData';
 
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem('memento_theme');
-    return saved === 'light' || saved === 'dark' ? (saved as ThemeMode) : 'dark';
+    try {
+      const initialized = localStorage.getItem('memento_light_default_applied');
+      if (!initialized) {
+        localStorage.setItem('memento_light_default_applied', 'true');
+        localStorage.setItem('memento_theme', 'light');
+        return 'light';
+      }
+      const saved = localStorage.getItem('memento_theme');
+      return saved === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
   });
 
   const [currentPage, setCurrentPage] = useState<AppPage>('main');
@@ -216,12 +227,16 @@ export default function App() {
     localStorage.setItem('memento_theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
-      document.body.style.backgroundColor = '#09090b';
-      document.body.style.color = '#f4f4f5';
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-color-scheme', 'dark');
+      document.body.style.backgroundColor = '#0e1317';
+      document.body.style.color = '#fbfaf7';
     } else {
       document.documentElement.classList.remove('dark');
-      document.body.style.backgroundColor = '#f4f4f6';
-      document.body.style.color = '#18181b';
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.setAttribute('data-color-scheme', 'light');
+      document.body.style.backgroundColor = '#fcf8f2';
+      document.body.style.color = '#171717';
     }
     updateNativeStatusBar(theme === 'dark');
   }, [theme]);
@@ -492,6 +507,49 @@ export default function App() {
     if (selectedDiaryNote?.id === id) setSelectedDiaryNote(null);
   };
 
+  const handleDuplicateNote = (note: NoteItem) => {
+    triggerHaptic('success');
+    const newId = `note-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const duplicate: NoteItem = {
+      ...note,
+      id: newId,
+      title: `${note.title || 'Untitled'} (Copy)`,
+      date: 'Just now',
+    };
+    setNotes((prev) => [duplicate, ...prev]);
+  };
+
+  const handleExportMarkdown = (note: NoteItem) => {
+    triggerHaptic('light');
+    let mdContent = `# ${note.title || 'Untitled'}\n\n`;
+    if (note.date) mdContent += `*Date: ${note.date}*\n\n`;
+    if (note.service) mdContent += `**Service:** ${note.service}\n`;
+    if (note.email) mdContent += `**Account:** ${note.email}\n`;
+    if (note.tags && note.tags.length > 0) mdContent += `**Tags:** ${note.tags.map((t) => `#${t}`).join(' ')}\n\n`;
+    mdContent += `${note.content || ''}\n`;
+
+    const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeTitle = (note.title || 'note').toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 30);
+    link.href = url;
+    link.download = `${safeTitle}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSeedSampleData = () => {
+    triggerHaptic('success');
+    const samples = getShowcaseSampleNotes();
+    setNotes((prev) => {
+      const existingIds = new Set(prev.map((p) => p.id));
+      const newItems = samples.filter((s) => !existingIds.has(s.id));
+      return [...newItems, ...prev];
+    });
+  };
+
   const isDark = theme === 'dark';
 
   const showHomeChips =
@@ -506,13 +564,13 @@ export default function App() {
   return (
     <div
       className={`h-full h-dvh w-full flex justify-center overflow-hidden transition-colors duration-200 ${
-        isDark ? 'bg-[#09090b] text-[#f4f4f5]' : 'bg-[#f4f4f6] text-[#18181b]'
+        isDark ? 'bg-[#0e1317] text-[#fcf8f2]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Responsive Workspace: mobile frame on phone screens, full-width desktop workstation on larger screens */}
       <div
         className={`w-full max-w-md md:max-w-none md:w-full h-full flex flex-col md:flex-row relative overflow-hidden transition-colors duration-200 ${
-          isDark ? 'bg-[#09090b]' : 'bg-[#f4f4f6]'
+          isDark ? 'bg-[#0e1317]' : 'bg-[#fcf8f2]'
         }`}
       >
         {/* Desktop Sidebar: automatically hidden on mobile, visible on desktop (md+) */}
@@ -580,6 +638,7 @@ export default function App() {
               onToggleNavbarFloating={toggleNavbarFloating}
               onToggleAutoOpenKeyboard={toggleAutoOpenKeyboard}
               onClearAllNotes={() => setNotes([])}
+              onSeedSampleData={handleSeedSampleData}
               onImportNotes={(imported) => {
                 const seen = new Set<string>();
                 const cleaned = imported.map((item, idx) => {
@@ -680,6 +739,8 @@ export default function App() {
                 onEditNote={handleEditNote}
                 onDeleteNote={handleDeleteNote}
                 onToggleFavorite={handleToggleFavorite}
+                onDuplicateNote={handleDuplicateNote}
+                onExportMarkdown={handleExportMarkdown}
                 onUpdateNote={(updated) => {
                   setNotes((prev) =>
                     prev.map((n) => (n.id === updated.id ? updated : n))

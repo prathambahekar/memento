@@ -41,7 +41,7 @@ export function NavBar({
         isNavbarFloating
           ? 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 right-0 z-30 px-4 flex justify-center pointer-events-none md:hidden'
           : `fixed bottom-0 left-0 right-0 z-30 w-full backdrop-blur-2xl pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 px-4 flex justify-center pointer-events-auto md:hidden transition-colors duration-200 ${
-              isDark ? 'bg-[#09090b]/95' : 'bg-[#f4f4f6]/95'
+              isDark ? 'bg-[#0e1317]/95 border-t border-[rgba(56,163,194,0.18)]' : 'bg-[#fcf8f2]/95 border-t border-[#ede4d8]'
             }`
       }
     >
@@ -50,8 +50,8 @@ export function NavBar({
           isNavbarFloating
             ? `pointer-events-auto w-full max-w-sm rounded-full px-2 py-1.5 flex items-center justify-between backdrop-blur-2xl transition-all duration-200 border ${
                 isDark
-                  ? 'bg-[#121214]/95 border-neutral-800/80 shadow-[0_12px_36px_rgba(0,0,0,0.6)]'
-                  : 'bg-white/95 border-neutral-200/80 shadow-[0_12px_36px_rgba(0,0,0,0.12)]'
+                  ? 'bg-[#12181d]/95 border-[rgba(56,163,194,0.25)] shadow-[0_12px_36px_rgba(0,0,0,0.6)]'
+                  : 'bg-white/95 border-[#ede4d8] shadow-[0_12px_36px_rgba(26,93,116,0.12)]'
               }`
             : 'w-full max-w-sm px-2 py-1 flex items-center justify-between'
         }
@@ -71,7 +71,7 @@ export function NavBar({
             <motion.div
               layoutId="nav-pill"
               className={`absolute inset-0 rounded-full ${
-                isDark ? 'bg-[#222222]' : 'bg-white shadow-xs'
+                isDark ? 'bg-[#172228] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
               }`}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             />
@@ -80,11 +80,11 @@ export function NavBar({
             className={`w-5 h-5 relative z-10 transition-colors ${
               isHomeActive
                 ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                  ? 'text-[#7dd0e4]'
+                  : 'text-[#1a5d74]'
                 : isDark
-                ? 'text-neutral-400 group-hover:text-neutral-200'
-                : 'text-neutral-500 group-hover:text-neutral-800'
+                ? 'text-[#c3ccd4]/70 group-hover:text-[#7dd0e4]'
+                : 'text-neutral-500 group-hover:text-[#1a5d74]'
             }`}
             strokeWidth={isHomeActive ? 2.2 : 1.8}
           />
@@ -109,7 +109,7 @@ export function NavBar({
             <motion.div
               layoutId="nav-pill"
               className={`absolute inset-0 rounded-full ${
-                isDark ? 'bg-[#222222]' : 'bg-white shadow-xs'
+                isDark ? 'bg-[#172228] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
               }`}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             />
@@ -118,11 +118,11 @@ export function NavBar({
             className={`w-5 h-5 relative z-10 transition-colors ${
               isDiaryActive
                 ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                  ? 'text-[#7dd0e4]'
+                  : 'text-[#1a5d74]'
                 : isDark
-                ? 'text-neutral-400 group-hover:text-neutral-200'
-                : 'text-neutral-500 group-hover:text-neutral-800'
+                ? 'text-[#c3ccd4]/70 group-hover:text-[#7dd0e4]'
+                : 'text-neutral-500 group-hover:text-[#1a5d74]'
             }`}
             strokeWidth={isDiaryActive ? 2.2 : 1.8}
           />
@@ -139,8 +139,8 @@ export function NavBar({
             }}
             className={`w-12 h-12 rounded-full flex items-center justify-center active:scale-95 transition-all shadow-lg ${
               isDark
-                ? 'bg-white text-black hover:bg-neutral-200 shadow-white/10'
-                : 'bg-neutral-900 text-white hover:bg-neutral-800 shadow-neutral-900/20'
+                ? 'bg-[#1a5d74] text-[#fcf8f2] hover:bg-[#206f89] border border-[#2d85a0]/40 shadow-sm shadow-[#1a5d74]/40 ring-2 ring-[#f4bebb]/30'
+                : 'bg-[#1a5d74] text-white hover:bg-[#154b5e] shadow-[#1a5d74]/25 ring-2 ring-[#f4bebb]/60'
             }`}
             aria-label="Create new note"
           >
@@ -163,7 +163,7 @@ export function NavBar({
             <motion.div
               layoutId="nav-pill"
               className={`absolute inset-0 rounded-full ${
-                isDark ? 'bg-[#222222]' : 'bg-white shadow-xs'
+                isDark ? 'bg-[#172228] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
               }`}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             />
@@ -172,11 +172,11 @@ export function NavBar({
             className={`w-5 h-5 relative z-10 transition-colors ${
               isSafeActive
                 ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                  ? 'text-[#7dd0e4]'
+                  : 'text-[#1a5d74]'
                 : isDark
-                ? 'text-neutral-400 group-hover:text-neutral-200'
-                : 'text-neutral-500 group-hover:text-neutral-800'
+                ? 'text-[#c3ccd4]/70 group-hover:text-[#7dd0e4]'
+                : 'text-neutral-500 group-hover:text-[#1a5d74]'
             }`}
             strokeWidth={isSafeActive ? 2.2 : 1.8}
           />
@@ -196,8 +196,8 @@ export function NavBar({
           <MoreHorizontal
             className={`w-5 h-5 relative z-10 transition-colors ${
               isDark
-                ? 'text-neutral-400 group-hover:text-neutral-200'
-                : 'text-neutral-500 group-hover:text-neutral-800'
+                ? 'text-[#c3ccd4]/70 group-hover:text-[#38a3c2]'
+                : 'text-neutral-500 group-hover:text-[#1a5d74]'
             }`}
             strokeWidth={1.8}
           />

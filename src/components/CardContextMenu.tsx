@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Pencil, Bookmark, Trash2 } from 'lucide-react';
+import { Pencil, Bookmark, Trash2, Copy, Download } from 'lucide-react';
 import { ThemeMode, NoteItem } from '../types';
 import { triggerHaptic } from '../lib/capacitor';
 
@@ -13,6 +13,8 @@ interface CardContextMenuProps {
   onEdit: (note: NoteItem) => void;
   onDelete: (noteId: string) => void;
   onToggleFavorite: (noteId: string) => void;
+  onDuplicate?: (note: NoteItem) => void;
+  onExportMarkdown?: (note: NoteItem) => void;
 }
 
 export function CardContextMenu({
@@ -24,6 +26,8 @@ export function CardContextMenu({
   onEdit,
   onDelete,
   onToggleFavorite,
+  onDuplicate,
+  onExportMarkdown,
 }: CardContextMenuProps) {
   const isDark = theme === 'dark';
   const menuRef = useRef<HTMLDivElement>(null);
@@ -55,7 +59,7 @@ export function CardContextMenu({
 
   // Clamping to screen edges
   const MENU_WIDTH = 210;
-  const MENU_HEIGHT = 175;
+  const MENU_HEIGHT = 230;
   const PADDING = 12;
 
   const posX = position
@@ -109,17 +113,17 @@ export function CardContextMenu({
             exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.1 } }}
             transition={{ duration: 0.12, ease: 'easeOut' }}
             style={{ top: `${posY}px`, left: `${posX}px` }}
-            className={`absolute w-[200px] rounded-2xl p-1.5 shadow-2xl border transition-colors ${
+            className={`absolute w-[204px] rounded-2xl p-1.5 shadow-2xl border transition-colors ${
               isDark
-                ? 'bg-[#141414] border-[#262626] text-neutral-200 shadow-black/90'
-                : 'bg-white border-neutral-200 text-neutral-800 shadow-xl'
+                ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)] text-[#fbfaf7] shadow-[0_16px_40px_rgba(0,0,0,0.8)]'
+                : 'bg-white border-[#ede4d8] text-neutral-800 shadow-[0_12px_36px_rgba(26,93,116,0.12)]'
             }`}
             onClick={(e) => e.stopPropagation()}
             onTouchStart={(e) => e.stopPropagation()}
           >
-            {/* Note Title Preview Header (No split line) */}
+            {/* Note Title Preview Header */}
             <div className="px-2.5 pt-1.5 pb-1">
-              <p className="text-[11px] font-medium text-neutral-400 dark:text-neutral-500 truncate">
+              <p className={`text-[11px] font-medium truncate ${isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'}`}>
                 {note.title || 'Untitled Note'}
               </p>
             </div>
@@ -130,38 +134,74 @@ export function CardContextMenu({
                 id="context-menu-edit-btn"
                 type="button"
                 onClick={() => handleAction(() => onEdit(note))}
-                className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
+                className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                   isDark
-                    ? 'hover:bg-[#222222] text-neutral-200 active:bg-[#282828]'
-                    : 'hover:bg-neutral-100 text-neutral-800 active:bg-neutral-200'
+                    ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                    : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
                 }`}
               >
-                <Pencil className="w-4 h-4 text-neutral-400 dark:text-neutral-400 stroke-[2]" />
+                <Pencil className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'}`} />
                 <span>Edit</span>
               </button>
+
+              {/* Action: Duplicate */}
+              {onDuplicate && (
+                <button
+                  id="context-menu-duplicate-btn"
+                  type="button"
+                  onClick={() => handleAction(() => onDuplicate(note))}
+                  className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
+                    isDark
+                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                      : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
+                  }`}
+                >
+                  <Copy className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'}`} />
+                  <span>Duplicate</span>
+                </button>
+              )}
+
+              {/* Action: Export as Markdown */}
+              {onExportMarkdown && (
+                <button
+                  id="context-menu-export-md-btn"
+                  type="button"
+                  onClick={() => handleAction(() => onExportMarkdown(note))}
+                  className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
+                    isDark
+                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                      : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
+                  }`}
+                >
+                  <Download className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'}`} />
+                  <span>Export Markdown</span>
+                </button>
+              )}
 
               {/* Action: Add / Remove Favorite */}
               <button
                 id="context-menu-favorite-btn"
                 type="button"
                 onClick={() => handleAction(() => onToggleFavorite(note.id))}
-                className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
+                className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                   isDark
-                    ? 'hover:bg-[#222222] text-neutral-200 active:bg-[#282828]'
-                    : 'hover:bg-neutral-100 text-neutral-800 active:bg-neutral-200'
+                    ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                    : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
                 }`}
               >
                 <Bookmark
-                  className={`w-4 h-4 stroke-[2] ${
+                  className={`w-3.5 h-3.5 stroke-[2] ${
                     note.isFavorite
                       ? 'text-amber-500 fill-amber-500'
-                      : 'text-neutral-400 dark:text-neutral-400'
+                      : isDark
+                      ? 'text-[#7b8e9c]'
+                      : 'text-neutral-400'
                   }`}
                 />
-                <span>{note.isFavorite ? 'Remove from Fav' : 'Add to Fav'}</span>
+                <span>{note.isFavorite ? 'Remove Fav' : 'Add to Fav'}</span>
               </button>
 
-              {/* Action: Delete (No split line above) */}
+              {/* Action: Delete */}
               <button
                 id="context-menu-delete-btn"
                 type="button"
@@ -171,9 +211,9 @@ export function CardContextMenu({
                     onDelete(note.id);
                   })
                 }
-                className="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors text-red-500 hover:bg-red-500/10 active:bg-red-500/15"
+                className="w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors text-red-500 hover:bg-red-500/10 active:bg-red-500/15"
               >
-                <Trash2 className="w-4 h-4 text-red-500 stroke-[2]" />
+                <Trash2 className="w-3.5 h-3.5 text-red-500 stroke-[2]" />
                 <span>Delete</span>
               </button>
             </div>

@@ -751,7 +751,7 @@ export function DiaryPage({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       className={`relative w-full h-full flex flex-col overflow-hidden transition-colors duration-200 ${
-        isDark ? 'bg-[#09090b] text-[#f4f4f5]' : 'bg-[#fcfcfd] text-[#18181b]'
+        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Top Header */}
@@ -768,7 +768,7 @@ export function DiaryPage({
             className={`p-2 rounded-full transition-colors active:scale-95 ${
               isDark
                 ? 'text-neutral-300 hover:text-white hover:bg-neutral-800/70'
-                : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-200/70'
+                : 'text-[#1a5d74] hover:text-[#124353] hover:bg-white border border-transparent hover:border-[#ede4d8]'
             }`}
           >
             <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
@@ -870,7 +870,7 @@ export function DiaryPage({
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all active:scale-95 ${
                 isDark
                   ? 'text-neutral-300 hover:text-white bg-[#141416] hover:bg-[#1e1e22]'
-                  : 'text-neutral-700 hover:text-neutral-900 bg-[#ebecef] hover:bg-[#e2e3e7]'
+                  : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
               }`}
             >
               <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
@@ -884,8 +884,8 @@ export function DiaryPage({
         <div
           className={`grid grid-cols-3 p-1 rounded-2xl gap-1 border transition-colors ${
             isDark
-              ? 'bg-[#121214] border-neutral-800/80'
-              : 'bg-neutral-100/90 border-neutral-200/80'
+              ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)]'
+              : 'bg-white border-[#ede4d8] shadow-xs'
           }`}
         >
           {/* 1. Inbox Tab (All write-ups) */}
@@ -897,19 +897,17 @@ export function DiaryPage({
             }}
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'inbox'
-                ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                ? isDark ? 'text-[#091216]' : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
-                : 'text-neutral-500 hover:text-neutral-800'
+                : 'text-neutral-600 hover:text-[#1a5d74]'
             }`}
           >
             {activeTab === 'inbox' && (
               <motion.div
                 layoutId="diary-main-tab-pill"
                 className={`absolute inset-0 rounded-xl shadow-xs ${
-                  isDark ? 'bg-[#222226]' : 'bg-white'
+                  isDark ? 'bg-[#38a3c2]' : 'bg-[#1a5d74]'
                 }`}
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
               />
@@ -927,19 +925,17 @@ export function DiaryPage({
             }}
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'calendar'
-                ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                ? isDark ? 'text-[#091216]' : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
-                : 'text-neutral-500 hover:text-neutral-800'
+                : 'text-neutral-600 hover:text-[#1a5d74]'
             }`}
           >
             {activeTab === 'calendar' && (
               <motion.div
                 layoutId="diary-main-tab-pill"
                 className={`absolute inset-0 rounded-xl shadow-xs ${
-                  isDark ? 'bg-[#222226]' : 'bg-white'
+                  isDark ? 'bg-[#38a3c2]' : 'bg-[#1a5d74]'
                 }`}
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
               />
@@ -957,19 +953,17 @@ export function DiaryPage({
             }}
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'moments'
-                ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                ? isDark ? 'text-[#091216]' : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
-                : 'text-neutral-500 hover:text-neutral-800'
+                : 'text-neutral-600 hover:text-[#1a5d74]'
             }`}
           >
             {activeTab === 'moments' && (
               <motion.div
                 layoutId="diary-main-tab-pill"
                 className={`absolute inset-0 rounded-xl shadow-xs ${
-                  isDark ? 'bg-[#222226]' : 'bg-white'
+                  isDark ? 'bg-[#38a3c2]' : 'bg-[#1a5d74]'
                 }`}
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
               />
@@ -1055,8 +1049,8 @@ export function DiaryPage({
                         animate={{ opacity: 1, y: 0 }}
                         className={`group relative rounded-[22px] sm:rounded-3xl p-5 sm:p-6 border transition-all duration-200 cursor-pointer overflow-hidden ${
                           isDark
-                            ? 'bg-[#141418] hover:bg-[#18181e] border-neutral-800/90 hover:border-purple-500/40 shadow-xs hover:shadow-xl hover:shadow-black/50'
-                            : 'bg-white hover:bg-neutral-50/80 border-neutral-200/90 hover:border-purple-300/80 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]'
+                            ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)] shadow-xs hover:shadow-xl hover:shadow-black/50'
+                            : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 shadow-[0_2px_12px_rgba(26,93,116,0.03)] hover:shadow-[0_8px_24px_rgba(26,93,116,0.08)]'
                         }`}
                         onClick={() => {
                           triggerHaptic('light');
@@ -1411,18 +1405,18 @@ export function DiaryPage({
                       className={`relative w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer select-none ${
                         isSelected
                           ? isDark
-                            ? 'bg-white text-black font-bold shadow-sm'
-                            : 'bg-neutral-900 text-white font-bold shadow-sm'
+                            ? 'bg-[#38a3c2] text-[#091216] font-bold shadow-sm'
+                            : 'bg-[#1a5d74] text-white font-bold shadow-sm'
                           : cell.isToday
                           ? isDark
-                            ? 'text-purple-400 font-bold bg-purple-500/15 ring-1 ring-purple-500/40'
-                            : 'text-purple-600 font-bold bg-purple-50 ring-1 ring-purple-500/40'
+                            ? 'text-[#f5c3c0] font-bold bg-[#f4bebb]/15 ring-1 ring-[#f4bebb]/40'
+                            : 'text-[#1a5d74] font-bold bg-[#f4bebb]/30 ring-1 ring-[#f4bebb]/60'
                           : cell.isCurrentMonth
                           ? isDark
-                            ? 'text-neutral-200 hover:bg-[#1c1c1f]'
+                            ? 'text-neutral-200 hover:bg-[#151c22]'
                             : 'text-neutral-800 hover:bg-neutral-100'
                           : isDark
-                          ? 'text-neutral-600 hover:bg-[#18181b]'
+                          ? 'text-neutral-600 hover:bg-[#12181d]'
                           : 'text-neutral-300 hover:bg-neutral-50'
                       }`}
                     >
@@ -1504,10 +1498,10 @@ export function DiaryPage({
                     isSelected
                       ? isDark
                         ? 'bg-[#18181b] border-neutral-700 shadow-md ring-1 ring-neutral-700/60'
-                        : 'bg-white border-neutral-300 shadow-md ring-1 ring-neutral-200'
+                        : 'bg-white border-[#1a5d74]/40 shadow-md ring-1 ring-[#1a5d74]/20'
                       : isDark
                       ? 'bg-[#141416] hover:bg-[#19191d] border-neutral-800/80 hover:border-neutral-700/80 shadow-2xs'
-                      : 'bg-white hover:bg-neutral-50/80 border-neutral-200/80 hover:border-neutral-300 shadow-2xs'
+                      : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 shadow-2xs'
                   }`}
                 >
                   {/* Left: Minimal Date Badge & Day Title */}
@@ -1520,8 +1514,8 @@ export function DiaryPage({
                             ? 'bg-purple-500/15 border-purple-500/30 text-purple-400 font-bold'
                             : 'bg-purple-50 border-purple-500/30 text-purple-600 font-bold'
                           : isDark
-                          ? 'bg-[#1a1a1e] border-neutral-800/80 text-neutral-300 group-hover:border-neutral-700'
-                          : 'bg-neutral-100 border-neutral-200/80 text-neutral-700 group-hover:border-neutral-300'
+                          ? 'bg-[#141416] border-neutral-800/80 text-neutral-300 group-hover:border-neutral-700'
+                          : 'bg-white border-[#ede4d8] text-neutral-700 group-hover:border-[#1a5d74]/30'
                       }`}
                     >
                       <span

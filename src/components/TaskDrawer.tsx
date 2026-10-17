@@ -184,14 +184,14 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
             exit={{ y: '100%', opacity: 0 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[85vh] overflow-hidden transition-colors ${
-              isDark ? 'bg-[#121212] text-white' : 'bg-[#ffffff] text-neutral-900'
+              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
             }`}
           >
             {/* Top Sheet Grab Handle for mobile */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -206,8 +206,8 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                   onClick={() => setIsListDropdownOpen((prev) => !prev)}
                   className={`h-9 pl-1.5 pr-3 rounded-full flex items-center gap-2 active:scale-95 transition-all select-none ${
                     isDark
-                      ? 'bg-[#1c1c1f] hover:bg-[#252529] text-white border border-neutral-800/80'
-                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200/80'
+                      ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border border-[rgba(56,163,194,0.2)]'
+                      : 'bg-[#fcf8f2] hover:bg-[#faf6f0] text-neutral-900 border border-[#ede4d8]'
                   }`}
                 >
                   <div
@@ -237,8 +237,8 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                       transition={{ duration: 0.15 }}
                       className={`absolute left-0 top-11 w-48 rounded-2xl p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 border backdrop-blur-xl ${
                         isDark
-                          ? 'bg-[#1a1a1a]/95 border-neutral-800 text-white shadow-black/80'
-                          : 'bg-white/95 border-neutral-200 text-neutral-900 shadow-neutral-200/80'
+                          ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)] text-[#fbfaf7] shadow-black/80'
+                          : 'bg-white border-[#ede4d8] text-neutral-900 shadow-xl'
                       }`}
                     >
                           <div

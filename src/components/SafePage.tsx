@@ -301,13 +301,13 @@ export function SafePage({
   return (
     <div
       className={`flex-1 flex flex-col h-full min-h-0 w-full overflow-hidden transition-colors duration-200 select-none ${
-        isDark ? 'bg-[#09090b] text-[#f4f4f5]' : 'bg-[#f4f4f6] text-[#18181b]'
+        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Top Header without splitting line */}
       <header
         className={`shrink-0 px-4 sm:px-6 md:px-8 pt-[max(calc(var(--safe-top,0px)+0.75rem),1.25rem)] md:pt-6 pb-2.5 flex items-center justify-between gap-3 transition-colors duration-200 ${
-          isDark ? 'bg-[#09090b]' : 'bg-[#f4f4f6]'
+          isDark ? 'bg-[#0e1317]' : 'bg-[#fcf8f2]'
         }`}
       >
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
@@ -320,7 +320,7 @@ export function SafePage({
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all active:scale-95 shrink-0 ${
               isDark
                 ? 'text-neutral-300 hover:text-white hover:bg-[#18181b]'
-                : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100'
+                : 'text-[#1a5d74] hover:text-[#124353] hover:bg-white border border-transparent hover:border-[#ede4d8]'
             }`}
             aria-label="Back to main"
           >
@@ -349,18 +349,18 @@ export function SafePage({
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all active:scale-95 relative ${
                 activeAttachmentFilter !== 'all'
                   ? isDark
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 shadow-xs'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-300 shadow-xs'
+                    ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2] border border-[rgba(56,163,194,0.35)] shadow-xs'
+                    : 'bg-[#f4bebb]/30 text-[#1a5d74] border border-[#f4bebb]/60 shadow-xs'
                   : isDark
-                  ? 'text-neutral-400 hover:text-white hover:bg-[#18181b]'
-                  : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/70'
+                  ? 'text-neutral-400 hover:text-[#38a3c2] hover:bg-[#151c22]'
+                  : 'text-neutral-600 hover:text-[#1a5d74] hover:bg-neutral-200/70'
               }`}
               aria-label="Filter attachments (photos, documents, voice notes)"
               title="Filter by attachments (images, docs, voice)"
             >
               <Filter className="w-4 h-4 stroke-[2]" />
               {activeAttachmentFilter !== 'all' && (
-                <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#09090b]" />
+                <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#38a3c2] ring-2 ring-[#0e1317]" />
               )}
             </button>
 
@@ -374,8 +374,8 @@ export function SafePage({
                   transition={{ duration: 0.15 }}
                   className={`absolute right-0 top-11 sm:top-12 w-60 rounded-2xl p-1.5 shadow-[0_16px_36px_rgba(0,0,0,0.5)] z-50 border backdrop-blur-2xl ${
                     isDark
-                      ? 'bg-[#18181b]/95 border-neutral-800 text-white'
-                      : 'bg-white/95 border-neutral-200 text-neutral-900 shadow-neutral-200/60'
+                      ? 'bg-[#151c22]/98 border-[rgba(56,163,194,0.25)] text-[#fbfaf7]'
+                      : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-neutral-900 shadow-neutral-200/60'
                   }`}
                 >
                   <div className="px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 select-none">
@@ -482,22 +482,22 @@ export function SafePage({
                 className={`h-8 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold shrink-0 transition-all active:scale-95 ${
                   isActive
                     ? isDark
-                      ? 'bg-white text-neutral-950 shadow-xs'
-                      : 'bg-neutral-900 text-white shadow-xs'
+                      ? 'bg-[#38a3c2] text-[#091216] shadow-xs'
+                      : 'bg-[#1a5d74] text-white shadow-xs'
                     : isDark
-                    ? 'bg-[#18181b] text-neutral-400 hover:text-neutral-200 hover:bg-[#202024]'
-                    : 'bg-neutral-200/70 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200'
+                    ? 'bg-[#151c22] text-[#c3ccd4] hover:text-[#38a3c2] hover:bg-[#1b232a] border border-[rgba(56,163,194,0.18)]'
+                    : 'bg-white text-neutral-700 hover:text-[#1a5d74] hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
                 }`}
               >
                 <Icon
                   className={`w-3.5 h-3.5 stroke-[2] ${
                     isActive
                       ? isDark
-                        ? 'text-neutral-950'
+                        ? 'text-[#091216]'
                         : 'text-white'
                       : isDark
-                      ? 'text-neutral-400'
-                      : 'text-neutral-500'
+                      ? 'text-[#38a3c2]'
+                      : 'text-[#1a5d74]'
                   }`}
                 />
                 <span className="whitespace-nowrap">{chip.label}</span>
@@ -505,11 +505,11 @@ export function SafePage({
                   className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none transition-colors ${
                     isActive
                       ? isDark
-                        ? 'bg-neutral-950/15 text-neutral-950'
+                        ? 'bg-[#091216]/20 text-[#091216]'
                         : 'bg-white/20 text-white'
                       : isDark
-                      ? 'bg-neutral-800 text-neutral-400'
-                      : 'bg-neutral-300/70 text-neutral-600'
+                      ? 'bg-[rgba(56,163,194,0.15)] text-[#f5c3c0]'
+                      : 'bg-[#f4bebb]/40 text-[#1a5d74] font-bold'
                   }`}
                 >
                   {count}
@@ -573,8 +573,8 @@ export function SafePage({
                   }}
                   className={`group relative rounded-[20px] sm:rounded-[22px] px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between cursor-pointer transition-all duration-150 active:scale-[0.98] shadow-xs select-none border min-h-[54px] sm:min-h-[58px] ${
                     isDark
-                      ? 'bg-[#141416] hover:bg-[#18181b] border-neutral-800/80 hover:border-neutral-700/80'
-                      : 'bg-white hover:bg-neutral-50 border-neutral-200/90 hover:border-neutral-300'
+                      ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                      : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30'
                   }`}
                 >
                   {/* Left Side: Title */}
@@ -629,7 +629,7 @@ export function SafePage({
                   onOpenNewSafeNote();
                 }}
                 className={`h-9 px-4 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold active:scale-95 transition-all shadow-xs ${
-                  isDark ? 'bg-white text-black hover:bg-neutral-200' : 'bg-neutral-900 text-white'
+                  isDark ? 'bg-[#38a3c2] text-[#091216] font-semibold hover:bg-[#38a3c2]/90 shadow-cyan-950/20' : 'bg-[#1a5d74] text-white hover:bg-[#154b5e] shadow-[#1a5d74]/20'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />

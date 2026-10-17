@@ -193,15 +193,15 @@ export function TodoDrawer({
                 ? { duration: 0.18, ease: [0.16, 1, 0.3, 1] }
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
-            className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors ${
-              isDark ? 'bg-[#121212] text-white' : 'bg-[#ffffff] text-neutral-900'
+            className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors border-t ${
+              isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)]' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
             }`}
           >
             {/* Top drag handle (mobile only) */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                  isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -302,7 +302,7 @@ export function TodoDrawer({
               </div>
               <div
                 className={`w-full h-1.5 rounded-full overflow-hidden ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-200'
+                  isDark ? 'bg-[#1b232a]' : 'bg-[#ede4d8]'
                 }`}
               >
                 <div
@@ -310,8 +310,8 @@ export function TodoDrawer({
                     progressPercent === 100
                       ? 'bg-emerald-500'
                       : isDark
-                      ? 'bg-white'
-                      : 'bg-neutral-900'
+                      ? 'bg-[#1a5d74]'
+                      : 'bg-[#1a5d74]'
                   }`}
                   style={{ width: `${progressPercent}%` }}
                 />
@@ -345,7 +345,7 @@ export function TodoDrawer({
               {currentItems.length === 0 ? (
                 <div
                   className={`py-8 text-center rounded-2xl ${
-                    isDark ? 'bg-[#161616]' : 'bg-neutral-50'
+                    isDark ? 'bg-[#151c22]' : 'bg-[#faf6f0]'
                   }`}
                 >
                   <ListTodo
@@ -367,14 +367,14 @@ export function TodoDrawer({
                     layout
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`group flex items-center justify-between p-3 rounded-2xl transition-all ${
+                    className={`group flex items-center justify-between p-3 rounded-2xl transition-all border ${
                       item.completed
                         ? isDark
-                          ? 'bg-[#151515]/70 opacity-75'
-                          : 'bg-neutral-100/60 opacity-80'
+                          ? 'bg-[#151c22]/70 border-[rgba(56,163,194,0.12)] opacity-70'
+                          : 'bg-white/80 border-[#ede4d8]/70 opacity-75'
                         : isDark
-                        ? 'bg-[#191919] hover:bg-[#202020]'
-                        : 'bg-neutral-100/80 hover:bg-neutral-100'
+                        ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] shadow-xs'
+                        : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] shadow-xs'
                     }`}
                   >
                     <button
@@ -387,8 +387,8 @@ export function TodoDrawer({
                           item.completed
                             ? 'bg-emerald-500 text-white shadow-xs'
                             : isDark
-                            ? 'border-2 border-neutral-600 hover:border-neutral-400'
-                            : 'border-2 border-neutral-300 hover:border-neutral-500 bg-white'
+                            ? 'border-2 border-[rgba(56,163,194,0.3)] hover:border-[#38a3c2]'
+                            : 'border-2 border-neutral-300 hover:border-[#1a5d74] bg-white'
                         }`}
                       >
                         {item.completed && (
@@ -400,7 +400,7 @@ export function TodoDrawer({
                           item.completed
                             ? 'line-through text-neutral-500'
                             : isDark
-                            ? 'text-neutral-200'
+                            ? 'text-[#fbfaf7]'
                             : 'text-neutral-800'
                         }`}
                       >
@@ -430,8 +430,8 @@ export function TodoDrawer({
               <div
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-2xl border transition-all ${
                   isDark
-                    ? 'bg-[#181818] border-neutral-800 focus-within:border-neutral-700'
-                    : 'bg-neutral-50 border-neutral-200 focus-within:border-neutral-300'
+                    ? 'bg-[#151c22] border-[rgba(44,140,168,0.22)] focus-within:border-[#1a5d74]'
+                    : 'bg-white border-[#ede4d8] focus-within:border-[#1a5d74]'
                 }`}
               >
                 <input
@@ -447,7 +447,7 @@ export function TodoDrawer({
                   }}
                   placeholder="Add a new task..."
                   className={`flex-1 bg-transparent text-xs sm:text-sm py-1.5 focus:outline-none placeholder:text-neutral-500 ${
-                    isDark ? 'text-white' : 'text-neutral-900'
+                    isDark ? 'text-[#fcf8f2] placeholder:text-[#8899a6]' : 'text-neutral-900 placeholder:text-neutral-400'
                   }`}
                 />
                 <button
@@ -457,12 +457,12 @@ export function TodoDrawer({
                   className={`h-7 px-3 rounded-full flex items-center gap-1 text-xs font-medium active:scale-95 transition-all ${
                     newTaskInput.trim()
                       ? isDark
-                        ? 'bg-white text-black hover:bg-neutral-200'
-                        : 'bg-neutral-900 text-white hover:bg-neutral-800'
+                        ? 'bg-[#1a5d74] text-[#fcf8f2] font-semibold border border-[#2d85a0]/40'
+                        : 'bg-[#1a5d74] text-white shadow-xs font-semibold'
                       : 'opacity-40 cursor-not-allowed bg-neutral-500/20 text-neutral-400'
                   }`}
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
                   <span>Add</span>
                 </button>
               </div>

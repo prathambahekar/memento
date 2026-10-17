@@ -189,14 +189,14 @@ export function DataDrawer({
                   : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
               }
               className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl transition-colors duration-200 ${
-                isDark ? 'bg-[#121212] text-white' : 'bg-white text-neutral-900'
+                isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
               }`}
             >
               {/* Top drag handle indicator (mobile only) */}
               <div className="flex justify-center pb-3 md:hidden">
                 <div
                   className={`w-12 h-1 rounded-full ${
-                    isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                    isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
                   }`}
                 />
               </div>
@@ -211,8 +211,8 @@ export function DataDrawer({
                       <div
                         className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                           isDark
-                            ? 'bg-[#1e1e1e] text-neutral-200'
-                            : 'bg-[#f0f1f4] text-neutral-800'
+                            ? 'bg-[#151c22] text-[#38a3c2] border border-[rgba(56,163,194,0.2)]'
+                            : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                         }`}
                       >
                         <Database className="w-5 h-5 stroke-[2]" />
@@ -223,7 +223,7 @@ export function DataDrawer({
                         </h3>
                         <p
                           className={`text-xs ${
-                            isDark ? 'text-neutral-400' : 'text-neutral-500'
+                            isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                           }`}
                         >
                           Export, import, or manage local storage
@@ -239,8 +239,8 @@ export function DataDrawer({
                       aria-label="Close data menu"
                       className={`w-9 h-9 rounded-xl border hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                         isDark
-                          ? 'border-neutral-800 bg-[#1a1a1a] text-neutral-400 hover:text-white'
-                          : 'border-neutral-200 bg-white text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50'
+                          ? 'border-[rgba(56,163,194,0.18)] bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7]'
+                          : 'border-[#ede4d8] bg-[#fcf8f2] text-neutral-500 hover:text-[#1a5d74]'
                       }`}
                     >
                       <X className="w-4 h-4 stroke-[2]" />
@@ -254,19 +254,19 @@ export function DataDrawer({
                       id="data-export-btn"
                       type="button"
                       onClick={() => setCurrentView('export')}
-                      className={`p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center transition-all active:scale-[0.98] ${
+                      className={`p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center transition-all active:scale-[0.98] border shadow-xs ${
                         isDark
-                          ? 'bg-[#181818] hover:bg-[#202020] text-neutral-200'
-                          : 'bg-[#f4f5f8] hover:bg-[#eceef2] text-neutral-800'
+                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#c3ccd4] hover:text-[#fbfaf7]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-800 hover:text-[#1a5d74]'
                       }`}
                     >
-                      <Download className="w-7 h-7 stroke-[1.8] mb-2" />
+                      <Download className={`w-7 h-7 stroke-[1.8] mb-2 ${isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'}`} />
                       <span className="text-sm font-bold tracking-tight">
                         Export
                       </span>
                       <span
                         className={`text-[11px] mt-0.5 leading-snug ${
-                          isDark ? 'text-neutral-400' : 'text-neutral-500'
+                          isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                         }`}
                       >
                         Save or share backup
@@ -278,19 +278,19 @@ export function DataDrawer({
                       id="data-import-btn"
                       type="button"
                       onClick={handleTriggerImport}
-                      className={`p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center transition-all active:scale-[0.98] ${
+                      className={`p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center transition-all active:scale-[0.98] border shadow-xs ${
                         isDark
-                          ? 'bg-[#181818] hover:bg-[#202020] text-neutral-200'
-                          : 'bg-[#f4f5f8] hover:bg-[#eceef2] text-neutral-800'
+                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#c3ccd4] hover:text-[#fbfaf7]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-800 hover:text-[#1a5d74]'
                       }`}
                     >
-                      <Upload className="w-7 h-7 stroke-[1.8] mb-2" />
+                      <Upload className={`w-7 h-7 stroke-[1.8] mb-2 ${isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'}`} />
                       <span className="text-sm font-bold tracking-tight">
                         Import
                       </span>
                       <span
                         className={`text-[11px] mt-0.5 leading-snug ${
-                          isDark ? 'text-neutral-400' : 'text-neutral-500'
+                          isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                         }`}
                       >
                         Restore from backup
@@ -328,8 +328,8 @@ export function DataDrawer({
                       <div
                         className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                           isDark
-                            ? 'bg-[#1e1e1e] text-neutral-200'
-                            : 'bg-[#f0f1f4] text-neutral-800'
+                            ? 'bg-[#151c22] text-[#38a3c2] border border-[rgba(56,163,194,0.2)]'
+                            : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                         }`}
                       >
                         <Download className="w-5 h-5 stroke-[2]" />
@@ -340,7 +340,7 @@ export function DataDrawer({
                         </h3>
                         <p
                           className={`text-xs ${
-                            isDark ? 'text-neutral-400' : 'text-neutral-500'
+                            isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                           }`}
                         >
                           Save or share your backup file
@@ -356,8 +356,8 @@ export function DataDrawer({
                       aria-label="Back to data menu"
                       className={`w-9 h-9 rounded-xl border flex items-center justify-center active:scale-95 transition-all ${
                         isDark
-                          ? 'border-neutral-800 bg-[#1a1a1a] text-neutral-400 hover:text-white'
-                          : 'border-neutral-200 bg-white text-neutral-500 hover:text-neutral-900 hover:bg-neutral-50'
+                          ? 'border-[rgba(56,163,194,0.18)] bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7]'
+                          : 'border-[#ede4d8] bg-[#fcf8f2] text-neutral-500 hover:text-[#1a5d74]'
                       }`}
                     >
                       <X className="w-4 h-4 stroke-[2]" />
@@ -371,18 +371,18 @@ export function DataDrawer({
                       id="export-to-storage-btn"
                       type="button"
                       onClick={handleExportToStorage}
-                      className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left ${
+                      className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left border shadow-xs ${
                         isDark
-                          ? 'bg-[#181818] hover:bg-[#202020]'
-                          : 'bg-[#f4f5f8] hover:bg-[#eceef2]'
+                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#fbfaf7]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                             isDark
-                              ? 'bg-neutral-800 text-neutral-200'
-                              : 'bg-neutral-200/70 text-neutral-800'
+                              ? 'bg-[#1b232a] text-[#38a3c2] border border-[rgba(56,163,194,0.22)]'
+                              : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                           }`}
                         >
                           <HardDrive className="w-5 h-5 stroke-[2]" />
@@ -393,7 +393,7 @@ export function DataDrawer({
                           </div>
                           <div
                             className={`text-xs ${
-                              isDark ? 'text-neutral-400' : 'text-neutral-500'
+                              isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                             }`}
                           >
                             Save file directly to Downloads folder
@@ -408,10 +408,10 @@ export function DataDrawer({
                       id="export-share-to-apps-btn"
                       type="button"
                       onClick={handleShareToApps}
-                      className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left ${
+                      className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left border shadow-xs ${
                         isDark
-                          ? 'bg-[#181818] hover:bg-[#202020]'
-                          : 'bg-[#f4f5f8] hover:bg-[#eceef2]'
+                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#fbfaf7]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -424,7 +424,7 @@ export function DataDrawer({
                           </div>
                           <div
                             className={`text-xs ${
-                              isDark ? 'text-neutral-400' : 'text-neutral-500'
+                              isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                             }`}
                           >
                             Send via WhatsApp, Telegram, Drive, Email
@@ -450,7 +450,7 @@ export function DataDrawer({
                       </h4>
                       <p
                         className={`text-xs ${
-                          isDark ? 'text-neutral-400' : 'text-neutral-500'
+                          isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
                         }`}
                       >
                         This will permanently delete all {notes.length} note
@@ -463,10 +463,10 @@ export function DataDrawer({
                     <button
                       type="button"
                       onClick={() => setCurrentView('main')}
-                      className={`flex-1 py-3 rounded-2xl text-xs font-semibold active:scale-95 transition-all ${
+                      className={`flex-1 py-3 rounded-2xl text-xs font-semibold active:scale-95 transition-all border ${
                         isDark
-                          ? 'bg-[#1e1e1e] text-neutral-300'
-                          : 'bg-[#f0f1f4] text-neutral-700'
+                          ? 'bg-[#151c22] text-[#c3ccd4] border-[rgba(56,163,194,0.18)] hover:bg-[#1b232a]'
+                          : 'bg-[#fcf8f2] text-neutral-700 border-[#ede4d8] hover:bg-[#faf6f0]'
                       }`}
                     >
                       Keep Notes

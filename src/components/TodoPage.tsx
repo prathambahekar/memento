@@ -648,6 +648,22 @@ export function TodoPage({
     setSchedulingTask(null);
   };
 
+  // Clear completed tasks from active view
+  const handleClearCompleted = () => {
+    triggerHaptic('medium');
+    const targetTasks = activeTab === 'today' ? todayTasks : allTasksWithList;
+    const completedLists = new Set<string>(
+      targetTasks.filter((t) => t.task.completed).map((t) => t.listId)
+    );
+    completedLists.forEach((listId: string) => {
+      const targetNote = notes.find((n) => n.id === listId);
+      if (!targetNote) return;
+      const tasks = parseTodoItemsFromNote(targetNote);
+      const remaining = tasks.filter((t) => !t.completed);
+      updateNoteTasks(listId, remaining);
+    });
+  };
+
   // Add task helper: dispatches to dedicated Today list or creates/updates list
   const addTaskWithDueDate = (
     text: string,
@@ -1093,7 +1109,7 @@ export function TodoPage({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       className={`relative w-full h-full flex flex-col overflow-hidden transition-colors duration-200 ${
-        isDark ? 'bg-[#09090b] text-[#f4f4f5]' : 'bg-[#fcfcfd] text-[#18181b]'
+        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Top Header */}
@@ -1106,7 +1122,7 @@ export function TodoPage({
             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 shrink-0 ${
               isDark
                 ? 'text-neutral-300 hover:text-white hover:bg-[#18181b]'
-                : 'text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100'
+                : 'text-[#1a5d74] hover:text-[#124353] hover:bg-white border border-transparent hover:border-[#ede4d8]'
             }`}
           >
             <ArrowLeft className="w-5 h-5 stroke-[2]" />
@@ -1248,8 +1264,8 @@ export function TodoPage({
         <div
           className={`grid grid-cols-3 p-1 rounded-2xl gap-1 border transition-colors ${
             isDark
-              ? 'bg-[#121214] border-neutral-800/80'
-              : 'bg-neutral-100/90 border-neutral-200/80'
+              ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)]'
+              : 'bg-white border-[#ede4d8] shadow-xs'
           }`}
         >
           {/* 1. Inbox Option */}
@@ -1262,18 +1278,18 @@ export function TodoPage({
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'inbox'
                 ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                  ? 'text-[#091216]'
+                  : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
-                : 'text-neutral-500 hover:text-neutral-800'
+                : 'text-neutral-600 hover:text-[#1a5d74]'
             }`}
           >
             {activeTab === 'inbox' && (
               <motion.div
                 layoutId="todo-main-tab-pill"
                 className={`absolute inset-0 rounded-xl shadow-xs ${
-                  isDark ? 'bg-[#222226]' : 'bg-white'
+                  isDark ? 'bg-[#38a3c2]' : 'bg-[#1a5d74]'
                 }`}
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
               />
@@ -1292,18 +1308,18 @@ export function TodoPage({
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'today'
                 ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                  ? 'text-[#091216]'
+                  : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
-                : 'text-neutral-500 hover:text-neutral-800'
+                : 'text-neutral-600 hover:text-[#1a5d74]'
             }`}
           >
             {activeTab === 'today' && (
               <motion.div
                 layoutId="todo-main-tab-pill"
                 className={`absolute inset-0 rounded-xl shadow-xs ${
-                  isDark ? 'bg-[#222226]' : 'bg-white'
+                  isDark ? 'bg-[#38a3c2]' : 'bg-[#1a5d74]'
                 }`}
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
               />
@@ -1322,18 +1338,18 @@ export function TodoPage({
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'upcoming'
                 ? isDark
-                  ? 'text-white'
-                  : 'text-neutral-900'
+                  ? 'text-[#091216]'
+                  : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
-                : 'text-neutral-500 hover:text-neutral-800'
+                : 'text-neutral-600 hover:text-[#1a5d74]'
             }`}
           >
             {activeTab === 'upcoming' && (
               <motion.div
                 layoutId="todo-main-tab-pill"
                 className={`absolute inset-0 rounded-xl shadow-xs ${
-                  isDark ? 'bg-[#222226]' : 'bg-white'
+                  isDark ? 'bg-[#38a3c2]' : 'bg-[#1a5d74]'
                 }`}
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
               />
@@ -1362,6 +1378,48 @@ export function TodoPage({
       {activeTab !== 'upcoming' ? (
         /* INBOX & TODAY MAIN SCROLLABLE CONTENT */
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 py-2 max-w-xl md:max-w-4xl lg:max-w-5xl mx-auto w-full space-y-4">
+
+          {/* Completion Progress Bar & Clear Action */}
+          {(() => {
+            const currentTabTaskItems = activeTab === 'today' ? todayTasks : allTasksWithList;
+            const currentTotal = currentTabTaskItems.length;
+            const currentCompleted = currentTabTaskItems.filter((t) => t.task.completed).length;
+            const currentPercent = currentTotal > 0 ? Math.round((currentCompleted / currentTotal) * 100) : 0;
+
+            if (currentTotal === 0) return null;
+
+            return (
+              <div
+                className={`p-3 rounded-2xl border transition-colors select-none ${
+                  isDark
+                    ? 'bg-[#141416] border-[rgba(38,38,38,0.8)]'
+                    : 'bg-white border-[#e5e7eb] shadow-xs'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs mb-1.5 font-medium">
+                  <span className={isDark ? 'text-neutral-300' : 'text-neutral-700'}>
+                    <strong>{currentCompleted}</strong> of <strong>{currentTotal}</strong> completed
+                    <span className="text-neutral-400 font-normal ml-1.5">· {currentPercent}%</span>
+                  </span>
+                  {currentCompleted > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearCompleted}
+                      className="text-[11px] font-semibold text-rose-500 hover:text-rose-400 transition-colors cursor-pointer"
+                    >
+                      Clear completed
+                    </button>
+                  )}
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                    style={{ width: `${currentPercent}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })()}
 
         {/* TAB CONTENT: INBOX */}
         {activeTab === 'inbox' && (
@@ -1452,8 +1510,8 @@ export function TodoPage({
                       }}
                       className={`group w-full p-4 rounded-2xl sm:rounded-3xl cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between gap-3.5 border ${
                         isDark
-                          ? 'bg-[#141416] hover:bg-[#1a1a1e] border-neutral-800/80'
-                          : 'bg-white hover:bg-neutral-50 border-neutral-200/80 shadow-xs'
+                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 shadow-xs'
                       }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0 flex-1">
@@ -1749,18 +1807,18 @@ export function TodoPage({
                       className={`relative w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer ${
                         isSelected
                           ? isDark
-                            ? 'bg-white text-black font-bold shadow-sm'
-                            : 'bg-neutral-900 text-white font-bold shadow-sm'
+                            ? 'bg-[#38a3c2] text-[#091216] font-bold shadow-sm'
+                            : 'bg-[#1a5d74] text-white font-bold shadow-sm'
                           : day.isToday
                           ? isDark
-                            ? 'text-emerald-400 font-bold bg-emerald-500/15 ring-1 ring-emerald-500/40'
-                            : 'text-emerald-600 font-bold bg-emerald-50 ring-1 ring-emerald-500/40'
+                            ? 'text-[#f5c3c0] font-bold bg-[#f4bebb]/15 ring-1 ring-[#f4bebb]/40'
+                            : 'text-[#1a5d74] font-bold bg-[#f4bebb]/30 ring-1 ring-[#f4bebb]/60'
                           : day.isCurrentMonth
                           ? isDark
-                            ? 'text-neutral-200 hover:bg-[#1c1c1f]'
+                            ? 'text-neutral-200 hover:bg-[#151c22]'
                             : 'text-neutral-800 hover:bg-neutral-100'
                           : isDark
-                          ? 'text-neutral-600 hover:bg-[#18181b]'
+                          ? 'text-neutral-600 hover:bg-[#12181d]'
                           : 'text-neutral-300 hover:bg-neutral-50'
                       }`}
                     >
@@ -1838,10 +1896,10 @@ export function TodoPage({
                       isSelected
                         ? isDark
                           ? 'bg-[#18181b] border-neutral-700 shadow-md ring-1 ring-neutral-700/60'
-                          : 'bg-white border-neutral-300 shadow-md ring-1 ring-neutral-200'
+                          : 'bg-white border-[#1a5d74]/40 shadow-md ring-1 ring-[#1a5d74]/20'
                         : isDark
                         ? 'bg-[#141416] hover:bg-[#19191d] border-neutral-800/80 hover:border-neutral-700/80 shadow-2xs'
-                        : 'bg-white hover:bg-neutral-50/80 border-neutral-200/80 hover:border-neutral-300 shadow-2xs'
+                        : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 shadow-2xs'
                     }`}
                   >
                     {/* Left: Minimal Date Badge & Day Title */}
@@ -1854,8 +1912,8 @@ export function TodoPage({
                               ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-bold'
                               : 'bg-emerald-50 border-emerald-500/30 text-emerald-600 font-bold'
                             : isDark
-                            ? 'bg-[#1a1a1e] border-neutral-800/80 text-neutral-300 group-hover:border-neutral-700'
-                            : 'bg-neutral-100 border-neutral-200/80 text-neutral-700 group-hover:border-neutral-300'
+                            ? 'bg-[#141416] border-neutral-800/80 text-neutral-300 group-hover:border-neutral-700'
+                            : 'bg-white border-[#ede4d8] text-neutral-700 group-hover:border-[#1a5d74]/30'
                         }`}
                       >
                         <span className="text-[10px] font-bold uppercase tracking-wider leading-none text-neutral-400">
@@ -2340,14 +2398,14 @@ const TaskItemRow: FC<TaskItemRowProps> = ({
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.16 }}
       onClick={() => onOpenDrawer(item)}
-      className={`group cursor-pointer flex items-start justify-between gap-3 px-4 py-3.5 rounded-2xl transition-all active:scale-[0.995] ${
+      className={`group cursor-pointer flex items-start justify-between gap-3 px-4 py-3.5 rounded-2xl transition-all active:scale-[0.995] border ${
         isDark
           ? item.task.completed
-            ? 'bg-[#101012] text-neutral-500 hover:bg-[#131316]'
-            : 'bg-[#141416] text-neutral-100 shadow-xs hover:bg-[#18181b]'
+            ? 'bg-[#141416]/70 border-neutral-800/60 text-neutral-500 hover:bg-[#18181b]'
+            : 'bg-[#141416] border-neutral-800/80 text-neutral-100 shadow-xs hover:bg-[#18181b]'
           : item.task.completed
-          ? 'bg-[#f4f4f6] text-neutral-400 hover:bg-[#eeeff2]'
-          : 'bg-white text-neutral-900 shadow-xs hover:bg-[#fafafc] border border-neutral-100'
+          ? 'bg-white/80 border-[#ede4d8]/70 text-neutral-400 hover:bg-[#faf6f0]'
+          : 'bg-white border-[#ede4d8] text-neutral-900 shadow-xs hover:bg-[#faf6f0]'
       }`}
     >
       <div className="flex items-start gap-3 flex-1 min-w-0">

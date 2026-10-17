@@ -54,13 +54,13 @@ export function AIAssistantModal({
             exit={{ y: '100%' }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className={`relative w-full max-w-md mx-auto rounded-t-3xl p-5 pb-8 shadow-2xl flex flex-col ${
-              isDark ? 'bg-[#121212] text-white' : 'bg-white text-neutral-900'
+              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-neutral-900 border border-[#ede4d8]'
             }`}
           >
             <div className="flex justify-center pb-2">
               <div
                 className={`w-12 h-1 rounded-full ${
-                  isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -69,7 +69,7 @@ export function AIAssistantModal({
               <div className="flex items-center gap-2.5">
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                    isDark ? 'bg-[#202020] text-white' : 'bg-black text-white'
+                    isDark ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2]' : 'bg-[#1a5d74] text-white'
                   }`}
                 >
                   <Sparkles className="w-4 h-4" />
@@ -83,8 +83,8 @@ export function AIAssistantModal({
                 onClick={onClose}
                 className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center ${
                   isDark
-                    ? 'bg-[#1e1e1e] text-neutral-400 hover:text-white'
-                    : 'bg-[#f0f1f4] text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-[#1b232a] text-[#c3ccd4] hover:text-white'
+                    : 'bg-[#faf6f0] text-neutral-600 hover:text-neutral-900 border border-[#ede4d8]'
                 }`}
               >
                 <X className="w-4 h-4" />
@@ -105,10 +105,10 @@ export function AIAssistantModal({
                   key={sp}
                   type="button"
                   onClick={() => setPrompt(sp.replace(/^[^\s]+\s/, ''))}
-                  className={`w-full text-left text-xs px-3.5 py-2.5 rounded-xl transition-all active:scale-[0.99] ${
+                  className={`w-full text-left text-xs px-3.5 py-2.5 rounded-xl transition-all active:scale-[0.99] border ${
                     isDark
-                      ? 'bg-[#1a1a1a] hover:bg-[#222222] text-neutral-300'
-                      : 'bg-[#f3f4f7] hover:bg-[#ebecee] text-neutral-700'
+                      ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#c3ccd4] border-[rgba(56,163,194,0.18)]'
+                      : 'bg-white hover:bg-[#faf6f0] text-neutral-700 border-[#ede4d8]'
                   }`}
                 >
                   {sp}
@@ -117,8 +117,8 @@ export function AIAssistantModal({
             </div>
 
             <div
-              className={`flex items-center rounded-2xl px-3.5 py-2 shadow-inner ${
-                isDark ? 'bg-[#181818]' : 'bg-[#f0f1f4]'
+              className={`flex items-center rounded-2xl px-3.5 py-2 border shadow-inner ${
+                isDark ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)]' : 'bg-[#faf6f0] border-[#ede4d8]'
               }`}
             >
               <input
@@ -140,8 +140,8 @@ export function AIAssistantModal({
                 className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
                   prompt.trim()
                     ? isDark
-                      ? 'bg-white text-black active:scale-95'
-                      : 'bg-black text-white active:scale-95'
+                      ? 'bg-[#38a3c2] text-[#091216] active:scale-95'
+                      : 'bg-[#1a5d74] text-white active:scale-95'
                     : 'opacity-30 text-neutral-500'
                 }`}
               >

@@ -621,15 +621,15 @@ export function PassKeyDrawer({
                   ? { duration: 0.18, ease: [0.16, 1, 0.3, 1] }
                   : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
               }
-              className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-7 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors ${
-                isDark ? 'bg-[#121212] text-white' : 'bg-[#ffffff] text-neutral-900'
+              className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-7 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors border-t ${
+                isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)]' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
               }`}
             >
               {/* Top drag pill (mobile only) */}
               <div className="flex justify-center pb-2 md:hidden">
                 <div
                   className={`w-9 h-1 rounded-full ${
-                    isDark ? 'bg-neutral-800' : 'bg-neutral-300'
+                    isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
                   }`}
                 />
               </div>
@@ -693,8 +693,8 @@ export function PassKeyDrawer({
                         }}
                         className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                           isDark
-                            ? 'bg-[#1e1e1e] text-neutral-400 hover:text-white'
-                            : 'bg-neutral-100 text-neutral-500 hover:text-neutral-900'
+                            ? 'bg-[#151c22] text-[#c3ccd4] hover:text-white border border-[rgba(44,140,168,0.22)]'
+                            : 'bg-[#faf6f0] text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8]'
                         }`}
                         title="Cancel"
                         aria-label="Cancel adding detail"
@@ -723,8 +723,8 @@ export function PassKeyDrawer({
                           !fieldLabelInput.trim() || !fieldValInput.trim()
                             ? 'opacity-40 cursor-not-allowed bg-neutral-800 text-neutral-500'
                             : isDark
-                            ? 'bg-white text-black hover:bg-neutral-200'
-                            : 'bg-neutral-900 text-white hover:bg-neutral-800'
+                            ? 'bg-[#1a5d74] text-[#fcf8f2] hover:bg-[#206f89] border border-[#2d85a0]/40'
+                            : 'bg-[#1a5d74] text-[#fcf8f2] hover:bg-[#154b5e] shadow-sm'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.4]" />
@@ -748,8 +748,8 @@ export function PassKeyDrawer({
                           }}
                           className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-all ${
                             isDark
-                              ? 'bg-[#1e1e1e] text-neutral-300 hover:text-white'
-                              : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900'
+                              ? 'bg-[#151c22] text-[#7dd0e4] hover:text-white border border-[rgba(44,140,168,0.22)]'
+                              : 'bg-[#faf6f0] hover:bg-white text-[#1a5d74] border border-[#ede4d8] shadow-2xs'
                           }`}
                           title="Add detail"
                           aria-label="Add personal detail"
@@ -816,14 +816,14 @@ export function PassKeyDrawer({
                             onClick={() => {
                               setShowFieldPresetsPopup((prev) => !prev);
                             }}
-                            className={`p-3.5 rounded-2xl transition-colors cursor-pointer ${
+                            className={`p-3.5 rounded-2xl transition-colors cursor-pointer border ${
                               showFieldPresetsPopup
                                 ? isDark
-                                  ? 'bg-[#202024]'
-                                  : 'bg-neutral-200/80'
+                                  ? 'bg-[#1b232a] border-[rgba(44,140,168,0.35)]'
+                                  : 'bg-[#faf6f0] border-[#ede4d8]'
                                 : isDark
-                                ? 'bg-[#18181b] hover:bg-[#202024]'
-                                : 'bg-neutral-100/80 hover:bg-neutral-100'
+                                ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(44,140,168,0.22)]'
+                                : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] shadow-xs'
                             }`}
                           >
                             <div className="flex items-center justify-between mb-1">
@@ -1065,10 +1065,12 @@ export function PassKeyDrawer({
                           </AnimatePresence>
                         </div>
 
-                        {/* Field 2: DETAIL / VALUE - Borderless */}
+                        {/* Field 2: DETAIL / VALUE */}
                         <div
-                          className={`p-3.5 rounded-2xl transition-colors ${
-                            isDark ? 'bg-[#18181b]' : 'bg-neutral-100/80'
+                          className={`p-3.5 rounded-2xl transition-colors border ${
+                            isDark
+                              ? 'bg-[#121214] border-neutral-800/80'
+                              : 'bg-white border-[#ede4d8] shadow-xs'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
@@ -1195,8 +1197,10 @@ export function PassKeyDrawer({
                             return (
                               <div
                                 key={field.id}
-                                className={`p-3.5 rounded-2xl transition-all ${
-                                  isDark ? 'bg-[#18181b]' : 'bg-neutral-100/80'
+                                className={`p-3.5 rounded-2xl transition-all border ${
+                                  isDark
+                                    ? 'bg-[#121214] border-neutral-800/80'
+                                    : 'bg-white border-[#ede4d8] shadow-xs'
                                 }`}
                               >
                                 <div className="flex items-center justify-between mb-2">
@@ -1507,10 +1511,10 @@ export function PassKeyDrawer({
                           return (
                             <div
                               key={field.id}
-                              className={`p-3.5 rounded-2xl transition-colors ${
+                              className={`p-3.5 rounded-2xl transition-colors border ${
                                 isDark
-                                  ? 'bg-[#18181b]'
-                                  : 'bg-neutral-100/80'
+                                  ? 'bg-[#121214] border-neutral-800/80'
+                                  : 'bg-white border-[#ede4d8] shadow-xs'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2 mb-2">
@@ -1795,10 +1799,10 @@ export function PassKeyDrawer({
                           setIsAddingField(true);
                           setShowFieldPresetsPopup(true);
                         }}
-                        className={`py-7 px-5 rounded-2xl text-center transition-colors cursor-pointer active:scale-[0.99] ${
+                        className={`py-7 px-5 rounded-2xl text-center transition-colors cursor-pointer active:scale-[0.99] border ${
                           isDark
-                            ? 'bg-[#18181b] hover:bg-[#202024]'
-                            : 'bg-neutral-100/80 hover:bg-neutral-100'
+                            ? 'bg-[#121214] border-neutral-800/80 hover:bg-[#18181b]'
+                            : 'bg-white border-[#ede4d8] hover:bg-[#faf6f0] shadow-xs'
                         }`}
                       >
                         <div
@@ -1831,10 +1835,10 @@ export function PassKeyDrawer({
                     {/* Email / Username */}
                     {email && (
                       <div
-                        className={`p-3.5 rounded-2xl transition-colors ${
+                        className={`p-3.5 rounded-2xl transition-colors border ${
                           isDark
-                            ? 'bg-[#18181b]'
-                            : 'bg-neutral-100/80'
+                            ? 'bg-[#121214] border-neutral-800/80'
+                            : 'bg-white border-[#ede4d8] shadow-xs'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
@@ -1860,7 +1864,7 @@ export function PassKeyDrawer({
                                 ? 'bg-emerald-500/20 text-emerald-400'
                                 : isDark
                                 ? 'bg-[#262626] hover:bg-[#303030] text-neutral-300'
-                                : 'bg-neutral-200 hover:bg-neutral-300 text-neutral-800'
+                                : 'bg-[#faf6f0] hover:bg-[#ede4d8] text-neutral-800 border border-[#ede4d8]'
                             }`}
                             title={copiedKey === 'username' ? 'Copied' : 'Copy'}
                             aria-label={copiedKey === 'username' ? 'Copied' : 'Copy'}
@@ -1891,10 +1895,10 @@ export function PassKeyDrawer({
                     {/* Password */}
                     {password && (
                       <div
-                        className={`p-3.5 rounded-2xl transition-colors ${
+                        className={`p-3.5 rounded-2xl transition-colors border ${
                           isDark
-                            ? 'bg-[#18181b]'
-                            : 'bg-neutral-100/80'
+                            ? 'bg-[#121214] border-neutral-800/80'
+                            : 'bg-white border-[#ede4d8] shadow-xs'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
@@ -1996,10 +2000,10 @@ export function PassKeyDrawer({
                             triggerHaptic('light');
                             setPreviewDoc(doc);
                           }}
-                          className={`p-3 rounded-2xl flex items-center justify-between transition-all cursor-pointer ${
+                          className={`p-3 rounded-2xl flex items-center justify-between transition-all cursor-pointer border ${
                             isDark
-                              ? 'bg-[#18181b] hover:bg-[#202024]'
-                              : 'bg-neutral-100/80 hover:bg-neutral-100'
+                              ? 'bg-[#121214] border-neutral-800/80 hover:bg-[#18181b]'
+                              : 'bg-white border-[#ede4d8] hover:bg-[#faf6f0] shadow-xs'
                           }`}
                           title="Click to preview document"
                         >
@@ -2079,8 +2083,10 @@ export function PassKeyDrawer({
                         <div
                           key={`drawer-img-${idx}`}
                           onClick={() => setLightboxImg(imgSrc)}
-                          className={`relative rounded-2xl overflow-hidden group aspect-video cursor-pointer transition-all active:scale-[0.98] ${
-                            isDark ? 'bg-[#18181b]' : 'bg-neutral-100'
+                          className={`relative rounded-2xl overflow-hidden group aspect-video cursor-pointer transition-all active:scale-[0.98] border ${
+                            isDark
+                              ? 'bg-[#121214] border-neutral-800/80'
+                              : 'bg-white border-[#ede4d8] shadow-xs'
                           }`}
                         >
                           <img
@@ -2122,10 +2128,10 @@ export function PassKeyDrawer({
                         return (
                           <div
                             key={vn.id || idx}
-                            className={`p-3 rounded-2xl flex items-center justify-between transition-colors ${
+                            className={`p-3 rounded-2xl flex items-center justify-between transition-colors border ${
                               isDark
-                                ? 'bg-[#18181b]'
-                                : 'bg-neutral-100/80'
+                                ? 'bg-[#121214] border-neutral-800/80'
+                                : 'bg-white border-[#ede4d8] shadow-xs'
                             }`}
                           >
                             <div className="flex items-center gap-3">
@@ -2177,10 +2183,10 @@ export function PassKeyDrawer({
                 {/* 6. SECRET NOTES / HINT */}
                 {secretNotes && (
                   <div
-                    className={`p-3.5 rounded-2xl transition-colors ${
+                    className={`p-3.5 rounded-2xl transition-colors border ${
                       isDark
-                        ? 'bg-[#18181b]'
-                        : 'bg-neutral-100/80'
+                        ? 'bg-[#121214] border-neutral-800/80'
+                        : 'bg-white border-[#ede4d8] shadow-xs'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
