@@ -110,14 +110,14 @@ export const DiaryDayDrawer: React.FC<DiaryDayDrawerProps> = ({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors ${
-              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
+              isDark ? 'bg-[#0a0a0a] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
             }`}
           >
             {/* Top Drag Handle for mobile */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>

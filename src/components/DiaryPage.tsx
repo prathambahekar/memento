@@ -751,7 +751,7 @@ export function DiaryPage({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       className={`relative w-full h-full flex flex-col overflow-hidden transition-colors duration-200 ${
-        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
+        isDark ? 'bg-black text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Top Header */}
@@ -884,7 +884,7 @@ export function DiaryPage({
         <div
           className={`grid grid-cols-3 p-1 rounded-2xl gap-1 border transition-colors ${
             isDark
-              ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)]'
+              ? 'bg-[#111111] border-white/10'
               : 'bg-white border-[#ede4d8] shadow-xs'
           }`}
         >
@@ -897,7 +897,7 @@ export function DiaryPage({
             }}
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'inbox'
-                ? isDark ? 'text-[#091216]' : 'text-white'
+                ? isDark ? 'text-black' : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
                 : 'text-neutral-600 hover:text-[#1a5d74]'
@@ -925,7 +925,7 @@ export function DiaryPage({
             }}
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'calendar'
-                ? isDark ? 'text-[#091216]' : 'text-white'
+                ? isDark ? 'text-black' : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
                 : 'text-neutral-600 hover:text-[#1a5d74]'
@@ -953,7 +953,7 @@ export function DiaryPage({
             }}
             className={`relative py-2.5 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] ${
               activeTab === 'moments'
-                ? isDark ? 'text-[#091216]' : 'text-white'
+                ? isDark ? 'text-black' : 'text-white'
                 : isDark
                 ? 'text-neutral-400 hover:text-neutral-200'
                 : 'text-neutral-600 hover:text-[#1a5d74]'
@@ -1049,7 +1049,7 @@ export function DiaryPage({
                         animate={{ opacity: 1, y: 0 }}
                         className={`group relative rounded-[22px] sm:rounded-3xl p-5 sm:p-6 border transition-all duration-200 cursor-pointer overflow-hidden ${
                           isDark
-                            ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)] shadow-xs hover:shadow-xl hover:shadow-black/50'
+                            ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 hover:border-white/20 shadow-xs hover:shadow-xl hover:shadow-black/50'
                             : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 shadow-[0_2px_12px_rgba(26,93,116,0.03)] hover:shadow-[0_8px_24px_rgba(26,93,116,0.08)]'
                         }`}
                         onClick={() => {
@@ -1405,7 +1405,7 @@ export function DiaryPage({
                       className={`relative w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer select-none ${
                         isSelected
                           ? isDark
-                            ? 'bg-[#38a3c2] text-[#091216] font-bold shadow-sm'
+                            ? 'bg-[#38a3c2] text-black font-bold shadow-sm'
                             : 'bg-[#1a5d74] text-white font-bold shadow-sm'
                           : cell.isToday
                           ? isDark
@@ -1413,10 +1413,10 @@ export function DiaryPage({
                             : 'text-[#1a5d74] font-bold bg-[#f4bebb]/30 ring-1 ring-[#f4bebb]/60'
                           : cell.isCurrentMonth
                           ? isDark
-                            ? 'text-neutral-200 hover:bg-[#151c22]'
+                            ? 'text-neutral-200 hover:bg-[#141414]'
                             : 'text-neutral-800 hover:bg-neutral-100'
                           : isDark
-                          ? 'text-neutral-600 hover:bg-[#12181d]'
+                          ? 'text-neutral-600 hover:bg-[#121212]'
                           : 'text-neutral-300 hover:bg-neutral-50'
                       }`}
                     >

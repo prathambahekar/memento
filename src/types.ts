@@ -98,6 +98,8 @@ export interface NoteItem {
   mood?: string;
   documents?: DocumentAttachment[];
   personalInfo?: PersonalInfoField[];
+  isVaultEncrypted?: boolean;
+  encryptedPayload?: string;
 }
 
 export type CategoryFilter = 'all' | 'todo' | 'safe' | 'diary' | 'notes' | 'settings';

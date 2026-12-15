@@ -141,10 +141,10 @@ export function DesktopSidebar({
           className={`w-10 h-10 mx-auto rounded-2xl flex items-center justify-center transition-all relative ${
             item.isActive
               ? isDark
-                ? 'text-[#fcf8f2] bg-[#172228] border border-[#1a5d74]/50 shadow-xs'
+                ? 'text-[#fcf8f2] bg-[#181818] border border-[#1a5d74]/50 shadow-xs'
                 : 'text-[#1a5d74] bg-white shadow-xs border border-[#ede4d8]'
               : isDark
-              ? 'text-neutral-400 hover:text-[#7dd0e4] hover:bg-[#151c22]'
+              ? 'text-neutral-400 hover:text-[#7dd0e4] hover:bg-[#141414]'
               : 'text-neutral-600 hover:text-[#1a5d74] hover:bg-[#faf6f0]'
           }`}
         >
@@ -162,10 +162,10 @@ export function DesktopSidebar({
         className={`w-full relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
           item.isActive
             ? isDark
-              ? 'text-[#fcf8f2] bg-[#172228] border border-[#1a5d74]/50 shadow-sm font-semibold'
+              ? 'text-[#fcf8f2] bg-[#181818] border border-[#1a5d74]/50 shadow-sm font-semibold'
               : 'text-[#1a5d74] bg-white shadow-xs font-semibold border border-[#ede4d8]'
             : isDark
-            ? 'text-neutral-400 hover:text-[#7dd0e4] hover:bg-[#151c22]'
+            ? 'text-neutral-400 hover:text-[#7dd0e4] hover:bg-[#141414]'
             : 'text-neutral-600 hover:text-[#1a5d74] hover:bg-[#faf6f0]'
         }`}
       >
@@ -193,8 +193,8 @@ export function DesktopSidebar({
         isCollapsed ? 'w-18 lg:w-20' : 'w-64 lg:w-72'
       } ${
         isDark
-          ? 'bg-[#0e1317] text-neutral-300 border-r border-[rgba(56,163,194,0.18)]'
-          : 'bg-[#fcf8f2] text-neutral-700 border-r border-[#ede4d8]'
+          ? 'bg-black text-neutral-300'
+          : 'bg-[#fcf8f2] text-neutral-700'
       }`}
     >
       <div className="w-full flex flex-col h-full overflow-hidden">
@@ -209,7 +209,7 @@ export function DesktopSidebar({
                 title="Expand sidebar (⌘\)"
                 className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all active:scale-95 ${
                   isDark
-                    ? 'text-[#38a3c2] hover:text-white bg-[#151c22] hover:bg-[#1b232a] border border-[rgba(56,163,194,0.2)]'
+                    ? 'text-[#38a3c2] hover:text-white bg-[#111111] hover:bg-[#1a1a1a] border border-white/10'
                     : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
                 }`}
               >
@@ -236,7 +236,7 @@ export function DesktopSidebar({
                 title="Collapse sidebar (⌘\)"
                 className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                   isDark
-                    ? 'text-neutral-400 hover:text-[#38a3c2] hover:bg-[#151c22]'
+                    ? 'text-neutral-400 hover:text-[#38a3c2] hover:bg-[#141414]'
                     : 'text-neutral-500 hover:text-[#1a5d74] hover:bg-white border border-transparent hover:border-[#ede4d8]'
                 }`}
               >
@@ -274,13 +274,6 @@ export function DesktopSidebar({
               >
                 More Menu
               </div>
-            )}
-            {isCollapsed && (
-              <div
-                className={`w-6 h-[1px] mx-auto my-2 ${
-                  isDark ? 'bg-[rgba(44,140,168,0.22)]' : 'bg-[#ede4d8]'
-                }`}
-              />
             )}
             <nav className="space-y-1.5">
               {moreItems.map((item) => renderNavItem(item, 'more'))}
@@ -335,7 +328,7 @@ export function DesktopSidebar({
               title={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
               className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
                 isDark
-                  ? 'bg-[#151c22] text-[#7dd0e4] hover:text-[#fcf8f2] hover:bg-[#1b232a] border border-[rgba(44,140,168,0.25)]'
+                  ? 'bg-[#111111] text-[#7dd0e4] hover:text-[#fcf8f2] hover:bg-[#1a1a1a] border border-white/10'
                   : 'bg-white text-[#1a5d74] hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
               }`}
             >
@@ -356,7 +349,7 @@ export function DesktopSidebar({
               </div>
               <div
                 className={`flex items-center p-1 rounded-xl border ${
-                  isDark ? 'bg-[#151c22] border-[rgba(44,140,168,0.25)]' : 'bg-white border-[#ede4d8] shadow-2xs'
+                  isDark ? 'bg-[#111111] border-white/10' : 'bg-white border-[#ede4d8] shadow-2xs'
                 }`}
               >
                 <button

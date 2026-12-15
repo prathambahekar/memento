@@ -24,6 +24,7 @@ import { NoteItem, cleanNoteTextForPreview } from './EmptyBody';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useKeyboardOffset } from '../hooks/useKeyboardOffset';
 import { triggerHaptic } from '../lib/capacitor';
+import { searchNotesInWorker } from '../lib/workerEngine';
 
 interface SearchDrawerProps {
   isOpen: boolean;
@@ -220,24 +221,56 @@ export function SearchDrawer({
     );
   }, [activeCategory, query, settingsItems]);
 
+  const [workerRankedIds, setWorkerRankedIds] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || activeCategory === 'settings') {
+      setWorkerRankedIds(null);
+      return;
+    }
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setWorkerRankedIds(null);
+      return;
+    }
+    let cancelled = false;
+    void searchNotesInWorker(trimmed, activeCategory, notes).then((matches) => {
+      if (!cancelled) {
+        setWorkerRankedIds(matches.map((m) => m.id));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, query, activeCategory, notes]);
+
   const filteredNotes = useMemo(() => {
     if (activeCategory === 'settings') {
       return [];
     }
     const seen = new Set<string>();
-    const list = notes.filter((n) => {
-      if (activeCategory !== 'all') {
-        const cat = getNoteCategory(n);
-        if (cat !== activeCategory) return false;
-      }
-      if (!query.trim()) return true;
-      const q = query.toLowerCase();
-      return (
-        n.title.toLowerCase().includes(q) ||
-        n.content.toLowerCase().includes(q) ||
-        (n.email && n.email.toLowerCase().includes(q))
-      );
-    });
+    let list: NoteItem[];
+
+    if (query.trim() && workerRankedIds !== null) {
+      const byId = new Map(notes.map((n) => [n.id, n]));
+      list = workerRankedIds
+        .map((id) => byId.get(id))
+        .filter((n): n is NoteItem => !!n);
+    } else {
+      list = notes.filter((n) => {
+        if (activeCategory !== 'all') {
+          const cat = getNoteCategory(n);
+          if (cat !== activeCategory) return false;
+        }
+        if (!query.trim()) return true;
+        const q = query.toLowerCase();
+        return (
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q) ||
+          (n.email && n.email.toLowerCase().includes(q))
+        );
+      });
+    }
 
     return list.map((n, idx) => {
       let id = n.id ? String(n.id).trim() : `search-note-${idx}`;
@@ -247,7 +280,7 @@ export function SearchDrawer({
       seen.add(id);
       return n.id === id ? n : { ...n, id };
     });
-  }, [notes, activeCategory, query]);
+  }, [notes, activeCategory, query, workerRankedIds]);
 
   const handleSelect = (note: NoteItem) => {
     onSelectNote(note);
@@ -297,14 +330,14 @@ export function SearchDrawer({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-md md:max-w-xl mx-auto rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-8 px-5 md:px-7 shadow-2xl flex flex-col max-h-[85vh] md:max-h-[80vh] transition-colors duration-200 ${
-              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
+              isDark ? 'bg-[#0a0a0a] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
             }`}
           >
             {/* Top drag handle indicator (mobile only) */}
             <div className="flex justify-center pb-3 md:hidden">
               <div
                 className={`w-12 h-1 rounded-full ${
-                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -321,7 +354,7 @@ export function SearchDrawer({
                 aria-label="Close search"
                 className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                   isDark
-                    ? 'bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7] border border-[rgba(56,163,194,0.18)]'
+                    ? 'bg-[#111111] text-neutral-400 hover:text-[#fbfaf7] border border-white/10'
                     : 'bg-[#fcf8f2] text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8]'
                 }`}
               >
@@ -332,7 +365,7 @@ export function SearchDrawer({
             {/* Search Input Box */}
             <div
               className={`flex items-center rounded-2xl px-3.5 py-3 mb-3 border shadow-xs transition-colors ${
-                isDark ? 'bg-[#151c22] border-[rgba(56,163,194,0.2)]' : 'bg-[#fcf8f2] border-[#ede4d8]'
+                isDark ? 'bg-[#111111] border-white/10' : 'bg-[#fcf8f2] border-[#ede4d8]'
               }`}
             >
               <Search
@@ -360,7 +393,7 @@ export function SearchDrawer({
                 }
                 className={`w-full bg-transparent text-sm font-medium focus:outline-none ${
                   isDark
-                    ? 'text-[#fbfaf7] placeholder:text-[#7b8e9c]'
+                    ? 'text-[#fbfaf7] placeholder:text-neutral-500'
                     : 'text-neutral-900 placeholder:text-neutral-400'
                 }`}
               />
@@ -370,7 +403,7 @@ export function SearchDrawer({
                   onClick={() => setQuery('')}
                   aria-label="Clear query"
                   className={`p-1 active:scale-90 transition-transform ${
-                    isDark ? 'text-[#7b8e9c] hover:text-[#fbfaf7]' : 'text-neutral-500 hover:text-neutral-900'
+                    isDark ? 'text-neutral-400 hover:text-[#fbfaf7]' : 'text-neutral-500 hover:text-neutral-900'
                   }`}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -394,10 +427,10 @@ export function SearchDrawer({
                     className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap active:scale-95 transition-all ${
                       isActive
                         ? isDark
-                          ? 'bg-[#38a3c2] text-[#091216] font-bold shadow-xs'
+                          ? 'bg-[#38a3c2] text-black font-bold shadow-xs'
                           : 'bg-[#1a5d74] text-white font-semibold shadow-xs'
                         : isDark
-                        ? 'bg-[#151c22] text-[#c3ccd4] hover:text-[#fbfaf7] border border-[rgba(56,163,194,0.18)]'
+                        ? 'bg-[#111111] text-[#c3ccd4] hover:text-[#fbfaf7] border border-white/10'
                         : 'bg-white text-neutral-700 hover:text-[#1a5d74] hover:bg-[#faf6f0] border border-[#ede4d8]'
                     }`}
                   >
@@ -414,7 +447,7 @@ export function SearchDrawer({
                 <div className="space-y-1.5 pb-2">
                   <div
                     className={`text-[11px] font-semibold tracking-wider uppercase px-1 pt-1 flex items-center justify-between ${
-                      isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'
+                      isDark ? 'text-neutral-400' : 'text-neutral-400'
                     }`}
                   >
                     <span>Settings ({filteredSettings.length})</span>
@@ -432,14 +465,14 @@ export function SearchDrawer({
                         onClick={item.action}
                         className={`w-full flex items-center justify-between p-3 rounded-2xl cursor-pointer active:scale-[0.99] transition-all text-left border shadow-xs ${
                           isDark
-                            ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#fbfaf7]'
+                            ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#fbfaf7]'
                             : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
                             className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                              isDark ? 'bg-[#1b232a] text-[#38a3c2] border border-[rgba(56,163,194,0.22)]' : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
+                              isDark ? 'bg-[#1a1a1a] text-[#38a3c2] border border-white/10' : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                             }`}
                           >
                             <IconComp className="w-4 h-4 stroke-[2]" />
@@ -451,7 +484,7 @@ export function SearchDrawer({
                               </span>
                               <span
                                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${
-                                  isDark ? 'bg-[#1b232a] text-[#38a3c2]' : 'bg-[#f4bebb]/40 text-[#1a5d74]'
+                                  isDark ? 'bg-[#1a1a1a] text-[#38a3c2]' : 'bg-[#f4bebb]/40 text-[#1a5d74]'
                                 }`}
                               >
                                 {item.badge}
@@ -459,7 +492,7 @@ export function SearchDrawer({
                             </div>
                             <p
                               className={`text-[11px] truncate ${
-                                isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                                isDark ? 'text-neutral-400' : 'text-neutral-500'
                               }`}
                             >
                               {item.description}
@@ -478,7 +511,7 @@ export function SearchDrawer({
                 <div className="space-y-2">
                   <div
                     className={`text-[11px] font-semibold tracking-wider uppercase px-1 pt-1 ${
-                      isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'
+                      isDark ? 'text-neutral-400' : 'text-neutral-400'
                     }`}
                   >
                     {query ? `Notes (${filteredNotes.length})` : 'Notes'}
@@ -495,7 +528,7 @@ export function SearchDrawer({
                         tabIndex={0}
                         className={`p-3.5 rounded-2xl cursor-pointer active:scale-[0.99] transition-all text-left border shadow-xs ${
                           isDark
-                            ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#fbfaf7]'
+                            ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#fbfaf7]'
                             : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                         }`}
                       >
@@ -508,7 +541,7 @@ export function SearchDrawer({
                               <span
                                 className={`w-4 h-4 md:w-auto md:h-auto p-0.5 md:px-1.5 md:py-0.5 rounded-full text-[9.5px] font-medium inline-flex items-center justify-center md:gap-1 ${
                                   isDark
-                                    ? 'bg-[#1b232a] text-[#38a3c2]'
+                                    ? 'bg-[#1a1a1a] text-[#38a3c2]'
                                     : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                                 }`}
                                 title="Key"
@@ -519,7 +552,7 @@ export function SearchDrawer({
                             )}
                             <span
                               className={`text-[11px] ${
-                                isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'
+                                isDark ? 'text-neutral-400' : 'text-neutral-400'
                               }`}
                             >
                               {note.date}
@@ -539,7 +572,7 @@ export function SearchDrawer({
                           <div
                             className={`mt-2 rounded-xl overflow-hidden max-h-32 w-full border ${
                               isDark
-                                ? 'bg-[#1b232a] border-[rgba(56,163,194,0.18)]'
+                                ? 'bg-[#1a1a1a] border-white/10'
                                 : 'bg-[#fcf8f2] border-[#ede4d8]'
                             }`}
                           >

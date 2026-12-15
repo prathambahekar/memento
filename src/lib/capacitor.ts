@@ -63,7 +63,7 @@ export const updateNativeStatusBar = async (isDark: boolean): Promise<void> => {
       }
       try {
         await StatusBar.setBackgroundColor({
-          color: isDark ? '#09090b' : '#f4f4f6',
+          color: isDark ? '#000000' : '#fcf8f2',
         });
       } catch {
         // ignore

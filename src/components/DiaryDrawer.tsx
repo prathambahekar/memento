@@ -39,6 +39,9 @@ import {
   Clock,
   Feather,
   ListTodo,
+  Shield,
+  BookOpen,
+  Heading,
 } from 'lucide-react';
 import { ThemeMode, NoteItem, VoiceNoteAttachment, EntryType } from '../types';
 import { triggerHaptic } from '../lib/capacitor';
@@ -46,6 +49,7 @@ import { formatDiaryHeaderDate, stripHtml, parseNoteDateToISO, formatDateToISO, 
 import { ImageLightbox } from './ImageLightbox';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useKeyboardOffset } from '../hooks/useKeyboardOffset';
+import { createUniqueId } from '../lib/noteUtils';
 
 function formatInitialHtml(text: string): string {
   if (!text) return '';
@@ -65,6 +69,44 @@ function formatInitialHtml(text: string): string {
     return paragraphs.map((p) => `<p>${p.replace(/\n/g, '<br/>')}</p>`).join('');
   }
   return converted.replace(/\n/g, '<br/>');
+}
+
+function htmlToMarkdownDraft(html: string): string {
+  if (!html) return '';
+  if (typeof DOMParser === 'undefined') {
+    return html.replace(/<[^>]*>/g, '').trim();
+  }
+  try {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const serializeNode = (node: Node): string => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return (node.textContent || '').replace(/\u00a0/g, ' ');
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return '';
+      const el = node as HTMLElement;
+      const tag = el.tagName.toLowerCase();
+      const inner = Array.from(el.childNodes).map(serializeNode).join('');
+
+      if (tag === 'br') return '\n';
+      if (tag === 'strong' || tag === 'b') return inner ? `**${inner}**` : '';
+      if (tag === 'em' || tag === 'i') return inner ? `*${inner}*` : '';
+      if (tag === 'mark') return inner ? `==${inner}==` : '';
+      if (tag === 'h1' || tag === 'h2' || tag === 'h3') return inner ? `### ${inner}\n` : '';
+      if (tag === 'blockquote') return inner ? `> ${inner.replace(/\n/g, '\n> ')}\n` : '';
+      if (tag === 'li') return inner ? `- ${inner}\n` : '';
+      if (tag === 'ul' || tag === 'ol') return `${inner}\n`;
+      if (tag === 'p' || tag === 'div') return inner ? `${inner}\n` : '\n';
+      return inner;
+    };
+
+    return Array.from(doc.body.childNodes)
+      .map(serializeNode)
+      .join('')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  } catch {
+    return stripHtml(html).trim();
+  }
 }
 
 export const MOOD_OPTIONS = [
@@ -165,7 +207,7 @@ interface DiaryDrawerProps {
   onToggleFavorite?: (id: string) => void;
   onUpdateNote?: (updatedNote: NoteItem) => void;
   onSaveNewNote?: (newNote: NoteItem) => void;
-  onSwitchFormat?: (format: EntryType, draft: { title: string; content: string }) => void;
+  onSwitchFormat?: (format: EntryType, draft: { title: string; content: string; images?: string[] }) => void;
 }
 
 export function DiaryDrawer({
@@ -239,7 +281,6 @@ export function DiaryDrawer({
   const calendarPopoverRef = useRef<HTMLDivElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const colorPickerRef = useRef<HTMLDivElement>(null);
-  const moreFormattingRef = useRef<HTMLDivElement>(null);
   const moodPickerRef = useRef<HTMLDivElement>(null);
   const imageWrapperRef = useRef<HTMLDivElement>(null);
   const imageMenuRef = useRef<HTMLDivElement>(null);
@@ -250,7 +291,6 @@ export function DiaryDrawer({
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [isColorPickerOpen, setIsColorPickerOpen] = useState(false);
   const [selectedTextColor, setSelectedTextColor] = useState<string | null>(null);
-  const [isMoreFormattingOpen, setIsMoreFormattingOpen] = useState(false);
   const [isMoodPickerOpen, setIsMoodPickerOpen] = useState(false);
   const [moodPopoverOffset, setMoodPopoverOffset] = useState(0);
 
@@ -258,7 +298,7 @@ export function DiaryDrawer({
   const updateMoodPopoverPosition = useCallback(() => {
     if (moodPickerRef.current) {
       const rect = moodPickerRef.current.getBoundingClientRect();
-      const popoverWidth = Math.min(window.innerWidth - 32, 288);
+      const popoverWidth = Math.min(window.innerWidth - 32, 256);
       const rightEdge = rect.left + popoverWidth;
       const maxAllowedRight = window.innerWidth - 16;
       if (rightEdge > maxAllowedRight) {
@@ -399,9 +439,6 @@ export function DiaryDrawer({
       if (colorPickerRef.current && !colorPickerRef.current.contains(target)) {
         setIsColorPickerOpen(false);
       }
-      if (moreFormattingRef.current && !moreFormattingRef.current.contains(target)) {
-        setIsMoreFormattingOpen(false);
-      }
       if (moodPickerRef.current && !moodPickerRef.current.contains(target)) {
         setIsMoodPickerOpen(false);
       }
@@ -498,6 +535,26 @@ export function DiaryDrawer({
       .trim();
     return clean.length === 0;
   }, [content]);
+
+  const diaryMetrics = useMemo(() => {
+    const plain = stripHtml(content).replace(/\u00a0/g, ' ').trim();
+    const words = plain ? plain.split(/\s+/).length : 0;
+    const chars = plain.length;
+    return { words, chars };
+  }, [content]);
+
+  const handleFormatTabClick = (targetType: EntryType) => {
+    if (targetType === 'diary' || !onSwitchFormat) return;
+    triggerHaptic('selection');
+    const rawHtml = editorRef.current ? editorRef.current.innerHTML : content;
+    const plainDraft = htmlToMarkdownDraft(rawHtml);
+    onClose();
+    onSwitchFormat(targetType, {
+      title,
+      content: plainDraft,
+      images: images.length > 0 ? images : undefined,
+    });
+  };
 
   // Auto-format markdown when user types:
   // e.g. **text** -> bold
@@ -1050,7 +1107,7 @@ export function DiaryDrawer({
       onUpdateNote?.(updated);
     } else {
       const newEntry: NoteItem = {
-        id: `diary-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        id: createUniqueId('diary'),
         title: finalTitle,
         content: finalContent,
         date: currentDate,
@@ -1231,7 +1288,7 @@ export function DiaryDrawer({
       const audioUrl = URL.createObjectURL(audioBlob);
 
       const newVN: VoiceNoteAttachment = {
-        id: `vn-${Date.now()}`,
+        id: createUniqueId('vn'),
         audioUrl,
         duration: formattedDuration === '0:00' ? '0:05' : formattedDuration,
         name: `Reflection Voice Note`,
@@ -1360,14 +1417,14 @@ export function DiaryDrawer({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-lg md:max-w-2xl mx-auto rounded-t-[32px] md:rounded-[36px] pt-3 md:pt-6 pb-3 px-5 md:px-8 shadow-2xl flex flex-col h-[94vh] md:h-[90vh] overflow-hidden transition-colors border ${
-              isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)] shadow-black/80' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8] shadow-xl'
+              isDark ? 'bg-[#0a0a0a] text-[#fcf8f2] border-white/10 shadow-black/80' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8] shadow-xl'
             }`}
           >
             {/* Top Drag Handle for mobile */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -1382,11 +1439,108 @@ export function DiaryDrawer({
               className="hidden"
             />
 
-            {/* Header: Clean, borderless, editorial aesthetic (matching reference image) */}
-            <div className="flex items-center justify-between pt-1 pb-2 shrink-0 relative z-30">
-              {/* Top Left: Editorial Date Header (Day number + Stacked Weekday/YearMonth) + Mood */}
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                {/* Editorial Date Block: Day Number (e.g. 28) + Weekday / Year.Month (e.g. Fri / 2026.8) */}
+            {/* Top Bar: Format Switcher Tabs (when creating new) or Editorial Date + Save/Close */}
+            {!note && onSwitchFormat && (
+              <div className="flex items-center justify-between gap-2 pt-1 pb-2 shrink-0 relative z-40">
+                {/* Segmented Format Icon Tabs (matches Note/Todo/Safe composer) */}
+                <div
+                  role="tablist"
+                  aria-label="Entry format"
+                  className={`inline-flex items-center p-1 rounded-full border transition-colors ${
+                    isDark
+                      ? 'bg-[#111111] border-white/10'
+                      : 'bg-[#faf6f0] border-[#ede4d8]'
+                  }`}
+                >
+                  {(
+                    [
+                      { key: 'notes' as EntryType, label: 'Note', icon: Feather, activeClass: isDark ? 'text-sky-400' : 'text-sky-600' },
+                      { key: 'todo' as EntryType, label: 'Todo', icon: ListTodo, activeClass: isDark ? 'text-emerald-400' : 'text-emerald-600' },
+                      { key: 'passwords' as EntryType, label: 'Safe', icon: Shield, activeClass: isDark ? 'text-amber-400' : 'text-amber-600' },
+                      { key: 'diary' as EntryType, label: 'Diary', icon: BookOpen, activeClass: isDark ? 'text-purple-400' : 'text-purple-600' },
+                    ]
+                  ).map((tab) => {
+                    const TabIcon = tab.icon;
+                    const isSelected = tab.key === 'diary';
+                    return (
+                      <button
+                        key={tab.key}
+                        id={`diary-select-type-${tab.key}`}
+                        role="tab"
+                        aria-selected={isSelected}
+                        aria-label={tab.label}
+                        title={tab.label}
+                        type="button"
+                        onClick={() => handleFormatTabClick(tab.key)}
+                        className={`relative w-8.5 h-8.5 rounded-full flex items-center justify-center transition-colors cursor-pointer select-none active:scale-95 ${
+                          isSelected
+                            ? tab.activeClass
+                            : isDark
+                            ? 'text-neutral-500 hover:text-neutral-200'
+                            : 'text-neutral-500 hover:text-neutral-900'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.span
+                            layoutId="diary-composer-format-pill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className={`absolute inset-0 rounded-full ${
+                              isDark
+                                ? 'bg-[#1f1f1f] border border-white/12 shadow-xs'
+                                : 'bg-white border border-[#ede4d8] shadow-xs'
+                            }`}
+                          />
+                        )}
+                        <TabIcon className="w-4 h-4 relative z-10 stroke-[2]" />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Right: Save + Close */}
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    className={`h-8 px-4 rounded-full font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition-all shadow-sm cursor-pointer select-none shrink-0 ${
+                      isSavedJustNow
+                        ? 'bg-emerald-500 text-white'
+                        : isDark
+                        ? 'bg-purple-500 text-white hover:bg-purple-400 shadow-purple-950/30'
+                        : 'bg-purple-600 text-white hover:bg-purple-700 shadow-purple-900/20'
+                    }`}
+                  >
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>{isSavedJustNow ? 'Saved' : 'Save'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      onClose();
+                    }}
+                    className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0 ${
+                      isDark
+                        ? 'text-neutral-400 hover:text-white hover:bg-white/10'
+                        : 'text-neutral-500 hover:text-neutral-900 hover:bg-black/5'
+                    }`}
+                    title="Close (Esc)"
+                    aria-label="Close diary drawer"
+                  >
+                    <X className="w-4 h-4 stroke-[2]" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Header: Editorial Date & Mood + Actions */}
+            <div className={`flex items-center justify-between gap-2 shrink-0 relative z-30 ${
+              !note && onSwitchFormat ? 'pt-0.5 pb-1.5' : 'pt-1 pb-2'
+            }`}>
+              {/* Left: Editorial Date Header (+ Mood inline only when editing an existing entry) */}
+              <div className={`flex items-center gap-2 sm:gap-2.5 min-w-0 ${!note && onSwitchFormat ? 'flex-1 justify-between' : ''}`}>
+                {/* Editorial Date Block: Day Number + Weekday / Year.Month */}
                 <div className="relative shrink-0" ref={calendarPopoverRef}>
                   <button
                     type="button"
@@ -1402,20 +1556,22 @@ export function DiaryDrawer({
                       }
                       setIsCalendarOpen((prev) => !prev);
                     }}
-                    className="group flex items-center gap-2.5 px-2.5 py-1.5 -ml-2 rounded-2xl hover:bg-neutral-100 dark:hover:bg-white/5 transition-all text-left cursor-pointer active:scale-98 select-none"
+                    className={`group flex items-center gap-2 px-2 py-1 -ml-1.5 rounded-2xl transition-all text-left cursor-pointer active:scale-98 select-none ${
+                      isDark ? 'hover:bg-white/5' : 'hover:bg-black/5'
+                    }`}
                     title="Change date"
                   >
                     {/* Big Day Number */}
-                    <span className="text-3xl sm:text-4xl font-extrabold tracking-tighter leading-none text-neutral-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-mono">
+                    <span className={`${!note && onSwitchFormat ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-extrabold tracking-tighter leading-none text-neutral-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors font-mono`}>
                       {parsedDate.dayNum}
                     </span>
 
                     {/* Stacked Weekday and Year.Month */}
                     <div className="flex flex-col justify-center leading-tight">
-                      <span className="text-[11px] sm:text-xs font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
+                      <span className="text-[10.5px] sm:text-xs font-bold text-neutral-600 dark:text-neutral-300 uppercase tracking-wider">
                         {parsedDate.weekday}
                       </span>
-                      <span className="text-[11px] sm:text-xs font-medium text-neutral-400 dark:text-neutral-500 whitespace-nowrap">
+                      <span className="text-[10.5px] sm:text-xs font-medium text-neutral-400 dark:text-neutral-500 whitespace-nowrap">
                         {parsedDate.yearMonth}
                       </span>
                     </div>
@@ -1724,27 +1880,33 @@ export function DiaryDrawer({
                     );
                   })()}
 
-                  {/* Mood Picker Popover */}
+                    {/* Mood Picker Popover (Minimal) */}
                   <AnimatePresence>
                     {isMoodPickerOpen && (
                       <motion.div
-                        initial={{ opacity: 0, y: 6, scale: 0.95 }}
+                        initial={{ opacity: 0, y: 6, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                        style={{
-                          left: isDesktop ? 0 : `${moodPopoverOffset}px`,
-                        }}
-                        className={`absolute top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] p-3 rounded-2xl border shadow-2xl z-50 ${
+                        exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                        transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                        style={
+                          !note && onSwitchFormat
+                            ? undefined
+                            : {
+                                left: isDesktop ? 0 : `${moodPopoverOffset}px`,
+                              }
+                        }
+                        className={`absolute top-full mt-2 ${
+                          !note && onSwitchFormat ? 'right-0' : ''
+                        } w-60 sm:w-64 max-w-[calc(100vw-2rem)] p-2 rounded-2xl border shadow-2xl z-50 ${
                           isDark
-                            ? 'bg-[#18181c] border-neutral-800 text-white shadow-black/80'
+                            ? 'bg-[#111111] border-white/10 text-white shadow-black/90'
                             : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
                         }`}
                       >
-                        <div className="flex items-center justify-between pb-1.5 mb-1 px-0.5">
-                          <div>
-                            <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">Select Mood</span>
-                            <p className="text-[10px] text-neutral-400">Choose how you're feeling</p>
-                          </div>
+                        <div className="flex items-center justify-between px-2 pt-0.5 pb-1.5">
+                          <span className={`text-[11px] font-medium ${isDark ? 'text-neutral-500' : 'text-neutral-500'}`}>
+                            Mood
+                          </span>
                           {currentMood && (
                             <button
                               type="button"
@@ -1755,13 +1917,13 @@ export function DiaryDrawer({
                                 setIsSavedJustNow(false);
                                 if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
                               }}
-                              className="text-[11px] text-rose-500 hover:text-rose-400 font-medium px-2 py-0.5 rounded-md hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              className="text-[11px] text-neutral-400 hover:text-rose-400 font-medium px-1.5 py-0.5 rounded-md hover:bg-rose-500/10 transition-colors cursor-pointer"
                             >
                               Clear
                             </button>
                           )}
                         </div>
-                        <div className="grid grid-cols-2 gap-1.5 max-h-72 overflow-y-auto pr-0.5">
+                        <div className="grid grid-cols-2 gap-1">
                           {MOOD_OPTIONS.map((opt) => {
                             const isSelected =
                               currentMood === opt.emoji ||
@@ -1773,26 +1935,23 @@ export function DiaryDrawer({
                                 type="button"
                                 onClick={() => {
                                   triggerHaptic('selection');
-                                  setCurrentMood(opt.label);
+                                  setCurrentMood(isSelected ? undefined : opt.label);
                                   setIsMoodPickerOpen(false);
                                   setIsSavedJustNow(false);
                                   if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
                                 }}
-                                className={`flex items-center gap-2 p-2 rounded-xl text-left transition-all cursor-pointer border ${
+                                className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer border whitespace-nowrap ${
                                   isSelected
                                     ? isDark
-                                      ? 'bg-purple-500/20 border-purple-500/60 text-purple-200 ring-1 ring-purple-500/50'
-                                      : 'bg-purple-50 border-purple-300 text-purple-900 ring-1 ring-purple-400'
+                                      ? 'bg-purple-500/15 border-purple-500/40 text-purple-200'
+                                      : 'bg-purple-50 border-purple-200 text-purple-900'
                                     : isDark
-                                    ? 'border-transparent hover:bg-neutral-800/80 hover:border-neutral-700/60 text-neutral-300'
-                                    : 'border-transparent hover:bg-neutral-100 hover:border-neutral-200 text-neutral-700'
+                                    ? 'border-transparent hover:bg-white/[0.06] text-neutral-300 hover:text-white'
+                                    : 'border-transparent hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900'
                                 }`}
                               >
-                                <span className="text-xl shrink-0 select-none">{opt.emoji}</span>
-                                <div className="min-w-0">
-                                  <div className="text-xs font-semibold leading-tight truncate">{opt.label}</div>
-                                  <div className="text-[10px] text-neutral-400 leading-tight truncate">{opt.desc}</div>
-                                </div>
+                                <span className="text-base leading-none shrink-0 select-none">{opt.emoji}</span>
+                                <span className="text-xs font-medium leading-none truncate">{opt.label}</span>
                               </button>
                             );
                           })}
@@ -1803,29 +1962,29 @@ export function DiaryDrawer({
                 </div>
               </div>
 
-              {/* Right: More menu (...) + Dedicated Save button */}
-              <div className="flex items-center gap-2 shrink-0 relative">
-                {/* More Menu (...) containing Header Extras */}
-                <div ref={moreMenuRef}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light');
-                      setIsMoreMenuOpen((prev) => !prev);
-                    }}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 cursor-pointer ${
-                      isMoreMenuOpen
-                        ? isDark
-                          ? 'bg-neutral-800 text-white'
-                          : 'bg-neutral-200 text-neutral-900'
-                        : isDark
-                        ? 'bg-[#1e1e22] hover:bg-[#28282e] text-neutral-300'
-                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
-                    }`}
-                    title="More options"
-                  >
-                    <MoreHorizontal className="w-4 h-4" />
-                  </button>
+              {/* Right: More/Save/Close (when editing existing entry) */}
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+                {!(!note && onSwitchFormat) && (
+                <div ref={moreMenuRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        setIsMoreMenuOpen((prev) => !prev);
+                      }}
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 cursor-pointer ${
+                        isMoreMenuOpen
+                          ? isDark
+                            ? 'bg-[#1f1f1f] text-white'
+                            : 'bg-neutral-200 text-neutral-900'
+                          : isDark
+                          ? 'bg-[#111111] border border-white/10 hover:bg-[#1a1a1a] text-neutral-300'
+                          : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                      }`}
+                      title="More options"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </button>
 
                   <AnimatePresence>
                     {isMoreMenuOpen && (
@@ -1834,9 +1993,9 @@ export function DiaryDrawer({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 6 }}
                         transition={{ duration: 0.14, ease: 'easeOut' }}
-                        className={`absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right rounded-2xl border shadow-2xl p-2.5 z-50 ${
+                        className={`absolute right-0 ${!note && onSwitchFormat ? '-top-1' : 'top-full mt-2'} w-72 max-w-[calc(100vw-2.5rem)] origin-top-right rounded-2xl border shadow-2xl p-2.5 z-50 ${
                           isDark
-                            ? 'bg-[#18181b] border-neutral-800 text-white shadow-black/80'
+                            ? 'bg-[#111111] border-white/12 text-white shadow-black/90'
                             : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
                         }`}
                       >
@@ -1859,7 +2018,7 @@ export function DiaryDrawer({
                               </button>
                             )}
                           </div>
-                          <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-0.5">
+                          <div className="grid grid-cols-2 gap-1">
                             {MOOD_OPTIONS.map((opt) => {
                               const isSelected =
                                 currentMood === opt.emoji ||
@@ -1875,19 +2034,18 @@ export function DiaryDrawer({
                                     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
                                     setCurrentMood(isSelected ? undefined : opt.label);
                                   }}
-                                  className={`flex items-center gap-2 p-1.5 rounded-xl text-left transition-all cursor-pointer border ${
+                                  className={`flex items-center gap-2 px-2 py-1.5 rounded-xl text-left transition-colors cursor-pointer border whitespace-nowrap ${
                                     isSelected
-                                      ? 'bg-purple-600/20 border-purple-500/50 text-purple-200'
+                                      ? isDark
+                                        ? 'bg-purple-500/15 border-purple-500/40 text-purple-200'
+                                        : 'bg-purple-50 border-purple-200 text-purple-900'
                                       : isDark
-                                      ? 'border-transparent bg-[#222226] hover:bg-[#2c2c32] text-neutral-300'
-                                      : 'border-transparent bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                                      ? 'border-transparent hover:bg-white/[0.06] text-neutral-300 hover:text-white'
+                                      : 'border-transparent hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900'
                                   }`}
                                 >
-                                  <span className="text-lg shrink-0 select-none">{opt.emoji}</span>
-                                  <div className="min-w-0">
-                                    <div className="text-[11px] font-semibold leading-tight truncate">{opt.label}</div>
-                                    <div className="text-[9px] text-neutral-400 leading-tight truncate">{opt.desc}</div>
-                                  </div>
+                                  <span className="text-base leading-none shrink-0 select-none">{opt.emoji}</span>
+                                  <span className="text-xs font-medium leading-none truncate">{opt.label}</span>
                                 </button>
                               );
                             })}
@@ -1905,7 +2063,7 @@ export function DiaryDrawer({
                               setIsMoreMenuOpen(false);
                             }}
                             className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                             }`}
                           >
                             <ImageIcon className="w-4 h-4 text-purple-400 stroke-[2]" />
@@ -1920,7 +2078,7 @@ export function DiaryDrawer({
                               handleToggleRecord();
                             }}
                             className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                             }`}
                           >
                             <Mic className={`w-4 h-4 stroke-[2] ${isRecording ? 'text-rose-500 animate-pulse' : 'text-rose-400'}`} />
@@ -1936,7 +2094,7 @@ export function DiaryDrawer({
                               setIsPromptsOpen(true);
                             }}
                             className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                             }`}
                           >
                             <Sparkles className="w-4 h-4 text-amber-400 stroke-[2]" />
@@ -1945,7 +2103,7 @@ export function DiaryDrawer({
                         </div>
 
                         {/* Subtle Divider */}
-                        <div className={`my-1.5 h-px ${isDark ? 'bg-neutral-800' : 'bg-neutral-100'}`} />
+                        <div className={`my-1.5 h-px ${isDark ? 'bg-white/10' : 'bg-neutral-100'}`} />
 
                         {/* Section 3: Note Actions */}
                         <div className="space-y-0.5">
@@ -1958,7 +2116,7 @@ export function DiaryDrawer({
                                 setIsMoreMenuOpen(false);
                               }}
                               className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                                isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                                isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                               }`}
                             >
                               <Bookmark
@@ -1981,7 +2139,7 @@ export function DiaryDrawer({
                               setTimeout(() => setCopied(false), 2000);
                             }}
                             className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                             }`}
                           >
                             {copied ? (
@@ -2009,20 +2167,18 @@ export function DiaryDrawer({
                           )}
 
                           {onSwitchFormat && (
-                            <div className="border-t border-neutral-200/50 dark:border-neutral-800/80 pt-1.5 mt-1.5">
+                            <div className="border-t border-neutral-200/50 dark:border-white/10 pt-1.5 mt-1.5">
                               <div className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider px-2.5 py-1">
                                 Switch Format
                               </div>
                               <button
                                 type="button"
                                 onClick={() => {
-                                  triggerHaptic('selection');
                                   setIsMoreMenuOpen(false);
-                                  onClose();
-                                  onSwitchFormat('notes', { title, content: editorRef.current ? editorRef.current.innerHTML : content });
+                                  handleFormatTabClick('notes');
                                 }}
                                 className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                                  isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                                  isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                                 }`}
                               >
                                 <Feather className="w-3.5 h-3.5 text-sky-400" />
@@ -2031,17 +2187,28 @@ export function DiaryDrawer({
                               <button
                                 type="button"
                                 onClick={() => {
-                                  triggerHaptic('selection');
                                   setIsMoreMenuOpen(false);
-                                  onClose();
-                                  onSwitchFormat('todo', { title, content: editorRef.current ? editorRef.current.innerHTML : content });
+                                  handleFormatTabClick('todo');
                                 }}
                                 className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                                  isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                                  isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                                 }`}
                               >
                                 <ListTodo className="w-3.5 h-3.5 text-emerald-400" />
                                 <span>Switch to Todo</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIsMoreMenuOpen(false);
+                                  handleFormatTabClick('passwords');
+                                }}
+                                className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                                  isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                                }`}
+                              >
+                                <Shield className="w-3.5 h-3.5 text-amber-400" />
+                                <span>Switch to Safe</span>
                               </button>
                             </div>
                           )}
@@ -2050,48 +2217,53 @@ export function DiaryDrawer({
                     )}
                   </AnimatePresence>
                 </div>
+                )}
 
-                {/* Save Button */}
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className={`h-8 sm:h-9 px-3.5 sm:px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition-all shadow-xs cursor-pointer select-none shrink-0 ${
-                    isSavedJustNow
-                      ? 'bg-white text-neutral-900 shadow-sm ring-1 ring-neutral-200 dark:ring-white/20'
-                      : isDark
-                      ? 'bg-white text-neutral-950 hover:bg-neutral-100 shadow-sm'
-                      : 'bg-neutral-900 text-white hover:bg-neutral-800 shadow-sm'
-                  }`}
-                >
-                  {isSavedJustNow ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 stroke-[2.5] text-emerald-600" />
-                      <span>Save</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5 stroke-[2.2]" />
-                      <span>Save</span>
-                    </>
-                  )}
-                </button>
+                {!(!note && onSwitchFormat) && (
+                  <>
+                    {/* Save Button */}
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      className={`h-8 sm:h-9 px-3.5 sm:px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center gap-1.5 active:scale-95 transition-all shadow-xs cursor-pointer select-none shrink-0 ${
+                        isSavedJustNow
+                          ? 'bg-emerald-500 text-white shadow-sm'
+                          : isDark
+                          ? 'bg-purple-500 text-white hover:bg-purple-400 shadow-sm'
+                          : 'bg-purple-600 text-white hover:bg-purple-700 shadow-sm'
+                      }`}
+                    >
+                      {isSavedJustNow ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                          <span>Save</span>
+                        </>
+                      ) : (
+                        <>
+                          <Save className="w-3.5 h-3.5 stroke-[2.2]" />
+                          <span>Save</span>
+                        </>
+                      )}
+                    </button>
 
-                {/* Close Button (✕) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    onClose();
-                  }}
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0 ${
-                    isDark
-                      ? 'text-neutral-400 hover:text-white hover:bg-white/10'
-                      : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100'
-                  }`}
-                  title="Close"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                    {/* Close Button (✕) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        onClose();
+                      }}
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0 ${
+                        isDark
+                          ? 'text-neutral-400 hover:text-white hover:bg-white/10'
+                          : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100'
+                      }`}
+                      title="Close"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -2562,325 +2734,324 @@ export function DiaryDrawer({
               </div>
             </div>
 
-            {/* BOTTOM FLOATING EDITORIAL TOOLBAR (Merged Image 1 + Image 2: + 🎙 | T 🖼️ ✎ B A | ···) */}
-            <footer className="pt-2 pb-2 shrink-0 z-30 relative">
-              <div className="w-full flex items-center justify-center relative">
-                {/* Floating Docked Pill Toolbar */}
-                <div className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full backdrop-blur-xl border shadow-2xl select-none transition-colors ${
-                  isDark
-                    ? 'bg-[#18181c]/90 text-white border-white/10 shadow-black/60'
-                    : 'bg-neutral-900/95 text-white border-neutral-800 shadow-neutral-900/25'
-                }`}>
-                  {/* 1. Quick Add (+) with Popover (Attach Photo, Voice Memo, Prompts, Timestamp) */}
-                  <div className="relative" ref={quickAddRef}>
+            {/* QUIET METRICS + SINGLE UNIFIED BOTTOM BAR */}
+            <footer className="pt-2 pb-1 shrink-0 z-30 relative space-y-1.5 select-none">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-neutral-500 tabular-nums">
+                  <span>{diaryMetrics.words} {diaryMetrics.words === 1 ? 'word' : 'words'}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{diaryMetrics.chars} chars</span>
+                </div>
+                {images.length > 0 && (
+                  <span className="text-[10.5px] font-medium text-purple-400/90">
+                    {images.length} {images.length === 1 ? 'photo' : 'photos'}
+                  </span>
+                )}
+              </div>
+
+              <div className="relative">
+                <div
+                  className={`flex items-center justify-between gap-1 px-1.5 py-1 rounded-2xl border backdrop-blur-xl transition-colors ${
+                    isDark
+                      ? 'bg-[#111111]/95 border-white/10 text-white'
+                      : 'bg-[#faf6f0]/95 border-[#ede4d8] text-neutral-800'
+                  }`}
+                >
+                  {/* Left: Direct Rich Formatting Controls */}
+                  <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar min-w-0">
                     <button
                       type="button"
-                      onClick={() => {
-                        triggerHaptic('light');
-                        setIsQuickAddOpen((prev) => !prev);
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleToggleFormatting('bold');
                       }}
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                        isQuickAddOpen
-                          ? 'bg-white text-neutral-950 scale-105 shadow-sm'
-                          : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        activeFormats.bold
+                          ? isDark
+                            ? 'bg-purple-500/20 text-purple-300'
+                            : 'bg-purple-100 text-purple-700'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                          : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
                       }`}
-                      title="Quick insert (+)"
+                      title="Bold"
+                      aria-label="Bold"
                     >
-                      <Plus className="w-4 h-4 stroke-[2.4]" />
+                      <Bold className="w-3.5 h-3.5" />
                     </button>
-
-                    {/* Quick Add Popover Menu */}
-                    <AnimatePresence>
-                      {isQuickAddOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                          className={`absolute bottom-full mb-3 left-0 w-52 p-1.5 rounded-2xl border shadow-2xl z-50 ${
-                            isDark
-                              ? 'bg-[#1a1a1f] border-neutral-800 text-white shadow-black/80'
-                              : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsQuickAddOpen(false);
-                              fileInputRef.current?.click();
-                            }}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
-                            }`}
-                          >
-                            <ImageIcon className="w-4 h-4 text-purple-400 stroke-[2]" />
-                            <span>Attach Photo</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsQuickAddOpen(false);
-                              handleToggleRecord();
-                            }}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
-                            }`}
-                          >
-                            <Mic className="w-4 h-4 text-rose-400 stroke-[2]" />
-                            <span>{isRecording ? 'Stop Recording' : 'Record Voice Memo'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setIsQuickAddOpen(false);
-                              setIsPromptsOpen(true);
-                            }}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
-                            }`}
-                          >
-                            <Sparkles className="w-4 h-4 text-amber-400 stroke-[2]" />
-                            <span>Writing Prompts</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleInsertTimestamp}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
-                              isDark ? 'hover:bg-neutral-800 text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
-                            }`}
-                          >
-                            <Clock className="w-4 h-4 text-sky-400 stroke-[2]" />
-                            <span>Insert Timestamp</span>
-                          </button>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  {/* 2. Direct Voice Note Button (Mic) */}
-                  <button
-                    type="button"
-                    onClick={handleToggleRecord}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                      isRecording
-                        ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/40'
-                        : voiceNotes.length > 0
-                        ? 'text-rose-400 hover:bg-rose-500/15'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
-                    }`}
-                    title={isRecording ? 'Stop recording voice note' : 'Record voice memo'}
-                  >
-                    <Mic className="w-4 h-4 stroke-[2]" />
-                  </button>
-
-                  {/* Divider */}
-                  <div className="w-px h-4 bg-white/20 mx-0.5" />
-
-                  {/* 3. T - Typography / Heading Toggle */}
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      handleToggleHeading();
-                    }}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-sm transition-all cursor-pointer ${
-                      activeFormats.heading
-                        ? 'bg-white/25 text-white ring-1 ring-white/40'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
-                    }`}
-                    title="Heading (T)"
-                  >
-                    <span className="font-bold text-sm leading-none">T</span>
-                  </button>
-
-                  {/* 4. Photo / Image Upload (Direct) */}
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                      images.length > 0
-                        ? 'text-purple-400 bg-purple-500/20'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
-                    }`}
-                    title="Add photo"
-                  >
-                    <ImageIcon className="w-4 h-4 stroke-[2]" />
-                  </button>
-
-                  {/* 5. Highlighter with Warm Amber Accent Tip (like Image 1) */}
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      handleToggleHighlight();
-                    }}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                      activeFormats.highlight
-                        ? 'bg-amber-400 text-amber-950 font-semibold shadow-xs'
-                        : 'text-amber-400 hover:bg-amber-400/20 active:scale-90'
-                    }`}
-                    title="Highlight text"
-                  >
-                    <Highlighter className="w-4 h-4 stroke-[2.4]" />
-                  </button>
-
-                  {/* 6. B - Bold Toggle */}
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      handleToggleFormatting('bold');
-                    }}
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-bold text-sm transition-all cursor-pointer ${
-                      activeFormats.bold
-                        ? 'bg-white/25 text-white ring-1 ring-white/40'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
-                    }`}
-                    title="Bold"
-                  >
-                    <Bold className="w-4 h-4 stroke-[2.6]" />
-                  </button>
-
-                  {/* 7. A - Text Color with underline indicator */}
-                  <div className="relative" ref={colorPickerRef}>
                     <button
                       type="button"
-                      onClick={() => setIsColorPickerOpen((prev) => !prev)}
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex flex-col items-center justify-center transition-all cursor-pointer ${
-                        isColorPickerOpen
-                          ? 'bg-white/25 text-white ring-1 ring-white/40'
-                          : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleToggleFormatting('italic');
+                      }}
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        activeFormats.italic
+                          ? isDark
+                            ? 'bg-purple-500/20 text-purple-300'
+                            : 'bg-purple-100 text-purple-700'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                          : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
                       }`}
-                      title="Text color (A)"
+                      title="Italic"
+                      aria-label="Italic"
                     >
-                      <span className="font-extrabold text-xs leading-none">A</span>
-                      <span
-                        className="w-3.5 h-0.5 rounded-full mt-0.5"
-                        style={{ backgroundColor: selectedTextColor || '#38bdf8' }}
-                      />
+                      <Italic className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleToggleHeading();
+                      }}
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        activeFormats.heading
+                          ? isDark
+                            ? 'bg-purple-500/20 text-purple-300'
+                            : 'bg-purple-100 text-purple-700'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                          : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                      }`}
+                      title="Heading"
+                      aria-label="Heading"
+                    >
+                      <Heading className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleToggleFormatting('list');
+                      }}
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        activeFormats.list
+                          ? isDark
+                            ? 'bg-purple-500/20 text-purple-300'
+                            : 'bg-purple-100 text-purple-700'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                          : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                      }`}
+                      title="Bullet list"
+                      aria-label="Bullet list"
+                    >
+                      <List className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleToggleFormatting('quote');
+                      }}
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        activeFormats.quote
+                          ? isDark
+                            ? 'bg-purple-500/20 text-purple-300'
+                            : 'bg-purple-100 text-purple-700'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                          : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                      }`}
+                      title="Quote"
+                      aria-label="Quote"
+                    >
+                      <Quote className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleToggleHighlight();
+                      }}
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        activeFormats.highlight
+                          ? 'bg-amber-400/25 text-amber-300'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-amber-400/85 hover:text-amber-300'
+                          : 'hover:bg-white text-amber-600'
+                      }`}
+                      title="Highlight text"
+                      aria-label="Highlight text"
+                    >
+                      <Highlighter className="w-3.5 h-3.5" />
                     </button>
 
-                    {/* Color Swatches Popover */}
-                    <AnimatePresence>
-                      {isColorPickerOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                          className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 p-2 rounded-2xl border shadow-2xl flex items-center gap-1.5 z-50 ${
-                            isDark
-                              ? 'bg-[#1a1a1f] border-neutral-800 text-white shadow-black/80'
-                              : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
-                          }`}
-                        >
-                          {TEXT_COLORS.map((c) => (
+                    {/* Text Color Picker */}
+                    <div className="relative shrink-0" ref={colorPickerRef}>
+                      <button
+                        type="button"
+                        onClick={() => setIsColorPickerOpen((prev) => !prev)}
+                        className={`w-7.5 h-7.5 rounded-xl flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                          isColorPickerOpen
+                            ? isDark
+                              ? 'bg-[#1f1f1f] text-white'
+                              : 'bg-white text-neutral-900 shadow-2xs'
+                            : isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Text color"
+                        aria-label="Text color"
+                      >
+                        <span className="font-bold text-[11px] leading-none">A</span>
+                        <span
+                          className="w-3 h-0.5 rounded-full mt-0.5"
+                          style={{ backgroundColor: selectedTextColor || '#a855f7' }}
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {isColorPickerOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 6, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 6, scale: 0.95 }}
+                            className={`absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 p-2 rounded-2xl border shadow-2xl flex items-center gap-1.5 z-50 ${
+                              isDark
+                                ? 'bg-[#111111] border-white/12 text-white shadow-black/90'
+                                : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
+                            }`}
+                          >
+                            {TEXT_COLORS.map((c) => (
+                              <button
+                                key={c.name}
+                                type="button"
+                                onMouseDown={(e) => {
+                                  e.preventDefault();
+                                  setSelectedTextColor(c.colorHex);
+                                  handleApplyTextColor(c.colorHex);
+                                }}
+                                className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform hover:scale-115 cursor-pointer ${
+                                  c.colorHex === null ? 'border border-neutral-400' : 'shadow-xs'
+                                }`}
+                                style={{ backgroundColor: c.colorHex || 'transparent' }}
+                                title={c.name}
+                              >
+                                {c.colorHex === null && (
+                                  <span className="text-[10px] font-bold text-neutral-500">✕</span>
+                                )}
+                              </button>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+
+                  {/* Divider + Insert (+) & Mic */}
+                  <div className="flex items-center gap-0.5 shrink-0 pl-1">
+                    <div
+                      className={`w-[1px] h-4 mr-1 rounded-full ${
+                        isDark ? 'bg-white/12' : 'bg-[#ede4d8]'
+                      }`}
+                    />
+
+                    {/* Quick Add (+) with Popover */}
+                    <div className="relative" ref={quickAddRef}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          setIsQuickAddOpen((prev) => !prev);
+                        }}
+                        className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                          isQuickAddOpen
+                            ? 'bg-purple-500 text-white rotate-45'
+                            : isDark
+                            ? 'hover:bg-[#1f1f1f] text-purple-400'
+                            : 'hover:bg-white text-purple-600'
+                        }`}
+                        title="Insert photo, voice, prompt or timestamp"
+                        aria-label="Insert menu"
+                      >
+                        <Plus className="w-3.5 h-3.5 transition-transform duration-200" />
+                      </button>
+
+                      <AnimatePresence>
+                        {isQuickAddOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                            className={`absolute bottom-full mb-2.5 right-0 w-52 p-1.5 rounded-2xl border shadow-2xl z-50 backdrop-blur-2xl ${
+                              isDark
+                                ? 'bg-[#111111]/98 border-white/12 text-white shadow-black/80'
+                                : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
+                            }`}
+                          >
                             <button
-                              key={c.name}
                               type="button"
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-                                setSelectedTextColor(c.colorHex);
-                                handleApplyTextColor(c.colorHex);
+                              onClick={() => {
+                                setIsQuickAddOpen(false);
+                                fileInputRef.current?.click();
                               }}
-                              className={`w-6 h-6 rounded-full flex items-center justify-center transition-transform hover:scale-115 cursor-pointer ${
-                                c.colorHex === null ? 'border border-neutral-400' : 'shadow-xs'
+                              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
+                                isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
                               }`}
-                              style={{ backgroundColor: c.colorHex || 'transparent' }}
-                              title={c.name}
                             >
-                              {c.colorHex === null && (
-                                <span className="text-[10px] font-bold text-neutral-500">✕</span>
-                              )}
+                              <ImageIcon className="w-4 h-4 text-purple-400 stroke-[2]" />
+                              <span>Attach Photo</span>
                             </button>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsQuickAddOpen(false);
+                                handleToggleRecord();
+                              }}
+                              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
+                                isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              }`}
+                            >
+                              <Mic className="w-4 h-4 text-rose-400 stroke-[2]" />
+                              <span>{isRecording ? 'Stop Recording' : 'Record Voice Memo'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsQuickAddOpen(false);
+                                setIsPromptsOpen(true);
+                              }}
+                              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
+                                isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              }`}
+                            >
+                              <Sparkles className="w-4 h-4 text-amber-400 stroke-[2]" />
+                              <span>Writing Prompts</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleInsertTimestamp}
+                              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer text-left ${
+                                isDark ? 'hover:bg-[#1a1a1a] text-neutral-200' : 'hover:bg-neutral-100 text-neutral-800'
+                              }`}
+                            >
+                              <Clock className="w-4 h-4 text-sky-400 stroke-[2]" />
+                              <span>Insert Timestamp</span>
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
 
-                  {/* Divider */}
-                  <div className="w-px h-4 bg-white/20 mx-0.5" />
-
-                  {/* 8. More Formatting Tools (...) */}
-                  <div className="relative" ref={moreFormattingRef}>
+                    {/* Direct Voice Memo Mic */}
                     <button
                       type="button"
-                      onClick={() => setIsMoreFormattingOpen((prev) => !prev)}
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                        isMoreFormattingOpen
-                          ? 'bg-white/25 text-white ring-1 ring-white/40'
-                          : 'text-neutral-300 hover:text-white hover:bg-white/10 active:scale-90'
+                      onClick={handleToggleRecord}
+                      className={`w-7.5 h-7.5 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                        isRecording
+                          ? 'bg-rose-500 text-white animate-pulse shadow-sm shadow-rose-500/40'
+                          : isDark
+                          ? 'hover:bg-[#1f1f1f] text-purple-400'
+                          : 'hover:bg-white text-purple-600'
                       }`}
-                      title="More formatting tools"
+                      title={isRecording ? 'Stop recording voice note' : 'Record voice memo'}
+                      aria-label="Record voice memo"
                     >
-                      <MoreHorizontal className="w-4 h-4" />
+                      <Mic className="w-3.5 h-3.5" />
                     </button>
-
-                    <AnimatePresence>
-                      {isMoreFormattingOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                          className={`absolute bottom-full mb-3 right-0 p-1.5 rounded-2xl border shadow-2xl flex items-center gap-1 z-50 ${
-                            isDark
-                              ? 'bg-[#1a1a1f] border-neutral-800 text-white shadow-black/80'
-                              : 'bg-white border-neutral-200 text-neutral-900 shadow-xl'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              handleToggleFormatting('italic');
-                            }}
-                            className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                              activeFormats.italic
-                                ? 'bg-purple-500/20 text-purple-400'
-                                : isDark
-                                ? 'hover:bg-neutral-800 text-neutral-300'
-                                : 'hover:bg-neutral-100 text-neutral-700'
-                            }`}
-                            title="Italic (*text*)"
-                          >
-                            <Italic className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              handleToggleFormatting('list');
-                            }}
-                            className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                              activeFormats.list
-                                ? 'bg-purple-500/20 text-purple-400'
-                                : isDark
-                                ? 'hover:bg-neutral-800 text-neutral-300'
-                                : 'hover:bg-neutral-100 text-neutral-700'
-                            }`}
-                            title="Bullet List (- item)"
-                          >
-                            <List className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              handleToggleFormatting('quote');
-                            }}
-                            className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                              activeFormats.quote
-                                ? 'bg-purple-500/20 text-purple-400'
-                                : isDark
-                                ? 'hover:bg-neutral-800 text-neutral-300'
-                                : 'hover:bg-neutral-100 text-neutral-700'
-                            }`}
-                            title="Quote (> quote)"
-                          >
-                            <Quote className="w-4 h-4" />
-                          </button>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </div>
                 </div>
               </div>

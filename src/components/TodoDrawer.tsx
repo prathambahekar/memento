@@ -17,6 +17,7 @@ import { useKeyboardOffset } from '../hooks/useKeyboardOffset';
 import { capitalizeFirstChar } from '../lib/formatters';
 import { SubDrawerMoreMenu } from './SubDrawerMoreMenu';
 import { getTodoIconComponent } from '../lib/todoIcons';
+import { createUniqueId, ensureUniqueTodoItems } from '../lib/noteUtils';
 
 interface TodoDrawerProps {
   isOpen: boolean;
@@ -72,16 +73,7 @@ export function parseTodoItemsFromNote(note: NoteItem): TodoSubItem[] {
     }
   }
 
-  // Deduplicate IDs stably
-  const seenIds = new Set<string>();
-  return rawItems.map((item, idx) => {
-    let itemId = item.id ? String(item.id).trim() : `todo-${note.id || 'note'}-${idx}`;
-    if (!itemId || seenIds.has(itemId)) {
-      itemId = `todo-${note.id || 'note'}-${idx}-${seenIds.size}`;
-    }
-    seenIds.add(itemId);
-    return { ...item, id: itemId };
-  });
+  return ensureUniqueTodoItems(rawItems, note.id);
 }
 
 export function TodoDrawer({
@@ -145,7 +137,7 @@ export function TodoDrawer({
     if (!trimmed) return;
 
     const newItem: TodoSubItem = {
-      id: Date.now().toString(),
+      id: createUniqueId('todo'),
       text: trimmed,
       completed: false,
       dueDate: isTodayList ? (note.todayDate || new Date().toISOString().split('T')[0]) : undefined,
@@ -194,14 +186,14 @@ export function TodoDrawer({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors border-t ${
-              isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)]' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
+              isDark ? 'bg-[#0a0a0a] text-[#fcf8f2] border-white/10' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
             }`}
           >
             {/* Top drag handle (mobile only) */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -302,7 +294,7 @@ export function TodoDrawer({
               </div>
               <div
                 className={`w-full h-1.5 rounded-full overflow-hidden ${
-                  isDark ? 'bg-[#1b232a]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-[#1a1a1a]' : 'bg-[#ede4d8]'
                 }`}
               >
                 <div
@@ -345,7 +337,7 @@ export function TodoDrawer({
               {currentItems.length === 0 ? (
                 <div
                   className={`py-8 text-center rounded-2xl ${
-                    isDark ? 'bg-[#151c22]' : 'bg-[#faf6f0]'
+                    isDark ? 'bg-[#111111]' : 'bg-[#faf6f0]'
                   }`}
                 >
                   <ListTodo
@@ -370,10 +362,10 @@ export function TodoDrawer({
                     className={`group flex items-center justify-between p-3 rounded-2xl transition-all border ${
                       item.completed
                         ? isDark
-                          ? 'bg-[#151c22]/70 border-[rgba(56,163,194,0.12)] opacity-70'
+                          ? 'bg-[#111111]/70 border-white/10 opacity-70'
                           : 'bg-white/80 border-[#ede4d8]/70 opacity-75'
                         : isDark
-                        ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] shadow-xs'
+                        ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 shadow-xs'
                         : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] shadow-xs'
                     }`}
                   >
@@ -387,7 +379,7 @@ export function TodoDrawer({
                           item.completed
                             ? 'bg-emerald-500 text-white shadow-xs'
                             : isDark
-                            ? 'border-2 border-[rgba(56,163,194,0.3)] hover:border-[#38a3c2]'
+                            ? 'border-2 border-white/15 hover:border-[#38a3c2]'
                             : 'border-2 border-neutral-300 hover:border-[#1a5d74] bg-white'
                         }`}
                       >
@@ -430,7 +422,7 @@ export function TodoDrawer({
               <div
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-2xl border transition-all ${
                   isDark
-                    ? 'bg-[#151c22] border-[rgba(44,140,168,0.22)] focus-within:border-[#1a5d74]'
+                    ? 'bg-[#111111] border-white/10 focus-within:border-[#1a5d74]'
                     : 'bg-white border-[#ede4d8] focus-within:border-[#1a5d74]'
                 }`}
               >
@@ -447,7 +439,7 @@ export function TodoDrawer({
                   }}
                   placeholder="Add a new task..."
                   className={`flex-1 bg-transparent text-xs sm:text-sm py-1.5 focus:outline-none placeholder:text-neutral-500 ${
-                    isDark ? 'text-[#fcf8f2] placeholder:text-[#8899a6]' : 'text-neutral-900 placeholder:text-neutral-400'
+                    isDark ? 'text-[#fcf8f2] placeholder:text-neutral-500' : 'text-neutral-900 placeholder:text-neutral-400'
                   }`}
                 />
                 <button

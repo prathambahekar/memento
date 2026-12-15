@@ -131,7 +131,7 @@ export function SettingsPage({
       exit={{ opacity: 0, x: 20 }}
       transition={{ duration: 0.22, ease: 'easeOut' }}
       className={`relative w-full h-full flex flex-col transition-colors duration-200 ${
-        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-neutral-900'
+        isDark ? 'bg-black text-[#fbfaf7]' : 'bg-[#fcf8f2] text-neutral-900'
       }`}
     >
       {/* Top Bar with Back Button, Desktop Search Bar, and Mobile Search Button */}
@@ -144,7 +144,7 @@ export function SettingsPage({
             aria-label="Back"
             className={`w-10 h-10 rounded-full flex items-center justify-center active:scale-90 transition-all cursor-pointer ${
               isDark
-                ? 'bg-[#151c22] text-[#38a3c2] hover:text-white hover:bg-[#1b232a] border border-[rgba(56,163,194,0.18)]'
+                ? 'bg-[#111111] text-[#38a3c2] hover:text-white hover:bg-[#1a1a1a] border border-white/10'
                 : 'bg-white text-[#1a5d74] hover:text-[#124353] hover:bg-[#faf6f0] border border-[#ede4d8]'
             }`}
           >
@@ -158,7 +158,7 @@ export function SettingsPage({
           <div
             className={`flex items-center gap-2.5 px-4 h-10 lg:h-11 rounded-full w-full transition-all duration-200 group border shadow-xs ${
               isDark
-                ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.22)] focus-within:border-[#38a3c2] focus-within:bg-[#151c22] focus-within:ring-2 focus-within:ring-[#38a3c2]/15'
+                ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 focus-within:border-[#38a3c2] focus-within:bg-[#111111] focus-within:ring-2 focus-within:ring-[#38a3c2]/15'
                 : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] focus-within:border-[#1a5d74] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1a5d74]/15'
             }`}
           >
@@ -212,7 +212,7 @@ export function SettingsPage({
               aria-label="Open search menu"
               className={`md:hidden w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-all cursor-pointer ${
                 isDark
-                  ? 'text-[#38a3c2] hover:text-white bg-[#151c22] hover:bg-[#1b232a] border border-[rgba(56,163,194,0.18)]'
+                  ? 'text-[#38a3c2] hover:text-white bg-[#111111] hover:bg-[#1a1a1a] border border-white/10'
                   : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8]'
               }`}
             >
@@ -333,7 +333,7 @@ export function SettingsPage({
                 tabIndex={0}
                 className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                   isDark
-                    ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                    ? 'bg-[#111111] hover:bg-[#1a1a1a] text-[#fbfaf7] border-white/10 hover:border-white/20'
                     : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
                 }`}
               >
@@ -382,7 +382,7 @@ export function SettingsPage({
                 tabIndex={0}
                 className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                   isDark
-                    ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                    ? 'bg-[#111111] hover:bg-[#1a1a1a] text-[#fbfaf7] border-white/10 hover:border-white/20'
                     : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
                 }`}
               >
@@ -420,7 +420,7 @@ export function SettingsPage({
                           ? 'bg-[#38a3c2]'
                           : 'bg-[#1a5d74]'
                         : isDark
-                        ? 'bg-[#1b232a] border border-[rgba(56,163,194,0.22)]'
+                        ? 'bg-[#1a1a1a] border border-white/10'
                         : 'bg-neutral-300'
                     }`}
                   >
@@ -456,7 +456,7 @@ export function SettingsPage({
               tabIndex={0}
               className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                 isDark
-                  ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                  ? 'bg-[#111111] hover:bg-[#1a1a1a] text-[#fbfaf7] border-white/10 hover:border-white/20'
                   : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
               }`}
             >
@@ -559,7 +559,7 @@ export function SettingsPage({
               tabIndex={0}
               className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-sm border ${
                 isDark
-                  ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                  ? 'bg-[#111111] hover:bg-[#1a1a1a] text-[#fbfaf7] border-white/10 hover:border-white/20'
                   : 'bg-white hover:bg-[#faf6f0] border border-[#ede4d8] text-neutral-900'
               }`}
             >
@@ -653,14 +653,14 @@ export function SettingsPage({
                   : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
               }
               className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl transition-colors border ${
-                isDark ? 'bg-[#12181d] border-[rgba(56,163,194,0.25)] text-[#fbfaf7]' : 'bg-[#fcf8f2] border-[#ede4d8] text-neutral-900'
+                isDark ? 'bg-[#0a0a0a] border-white/12 text-[#fbfaf7]' : 'bg-[#fcf8f2] border-[#ede4d8] text-neutral-900'
               }`}
             >
               {/* Drag indicator (mobile only) */}
               <div className="flex justify-center pb-2 md:hidden">
                 <div
                   className={`w-12 h-1 rounded-full ${
-                    isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
+                    isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                   }`}
                 />
               </div>

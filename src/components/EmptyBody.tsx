@@ -402,7 +402,7 @@ function CompactNoteRow({
       }}
       className={`group px-3.5 sm:px-4 py-3 rounded-2xl flex items-center justify-between gap-3.5 cursor-pointer transition-all border ${
         isDark
-          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)] text-[#fbfaf7] shadow-xs'
+          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 hover:border-white/20 text-[#fbfaf7] shadow-xs'
           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 text-neutral-900 shadow-xs'
       }`}
     >
@@ -687,7 +687,7 @@ function NoteCard({
           : isDragOver
           ? 'ring-2 ring-[#38a3c2] border-[#38a3c2] scale-[0.98] shadow-lg z-20'
           : isDark
-          ? 'bg-[#151c22] text-[#fbfaf7] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)] hover:shadow-md'
+          ? 'bg-[#111111] text-[#fbfaf7] hover:bg-[#1a1a1a] border-white/10 hover:border-white/20 hover:shadow-md'
           : 'bg-white text-neutral-900 hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 hover:shadow-md'
       }`}
     >
@@ -761,10 +761,10 @@ function NoteCard({
                   ? 'bg-amber-500/10 text-amber-200 border border-amber-500/20'
                   : 'bg-amber-100 text-amber-800 border border-amber-200/80'
               }`}
-              title="Safe key"
+              title={note.isVaultEncrypted ? 'Encrypted Safe Vault item' : 'Safe key'}
             >
               <KeyRound className="w-3 h-3 md:w-2.5 md:h-2.5 text-amber-500 dark:text-amber-400 shrink-0" />
-              <span className="hidden md:inline">Key</span>
+              <span className="hidden md:inline">{note.isVaultEncrypted ? 'Locked' : 'Key'}</span>
             </span>
           )}
 
@@ -1627,7 +1627,7 @@ function estimateNoteHeight(note: NoteItem): number {
                 }}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium transition-colors cursor-pointer border ${
                   isDark
-                    ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.2)] text-[#c3ccd4] hover:text-[#38a3c2]'
+                    ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#c3ccd4] hover:text-[#38a3c2]'
                     : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-[#1a5d74] shadow-xs'
                 }`}
                 title="Change sort order"
@@ -1645,7 +1645,7 @@ function estimateNoteHeight(note: NoteItem): number {
                     transition={{ duration: 0.12 }}
                     className={`absolute right-0 top-full mt-1.5 w-44 rounded-2xl p-1.5 shadow-2xl border z-40 backdrop-blur-xl ${
                       isDark
-                        ? 'bg-[#151c22]/98 border-[rgba(56,163,194,0.25)] text-[#fbfaf7] shadow-black/80'
+                        ? 'bg-[#111111]/98 border-white/12 text-[#fbfaf7] shadow-black/80'
                         : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-neutral-800 shadow-xl'
                     }`}
                   >
@@ -1657,10 +1657,10 @@ function estimateNoteHeight(note: NoteItem): number {
                         className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center justify-between text-left transition-colors cursor-pointer ${
                           sortOption === opt
                             ? isDark
-                              ? 'bg-[#1b232a] text-[#38a3c2] font-semibold border border-[rgba(56,163,194,0.25)]'
+                              ? 'bg-[#1a1a1a] text-[#38a3c2] font-semibold border border-white/12'
                               : 'bg-[#f4bebb]/30 text-[#1a5d74] font-semibold border border-[#f4bebb]/60'
                             : isDark
-                            ? 'hover:bg-[#1b232a]/60 text-[#c3ccd4] hover:text-white'
+                            ? 'hover:bg-[#1a1a1a]/60 text-[#c3ccd4] hover:text-white'
                             : 'hover:bg-[#ede4d8]/60 text-neutral-600 hover:text-neutral-900'
                         }`}
                       >
@@ -1679,7 +1679,7 @@ function estimateNoteHeight(note: NoteItem): number {
               onClick={toggleViewMode}
               className={`p-1.5 rounded-xl transition-colors cursor-pointer border ${
                 isDark
-                  ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.2)] text-[#c3ccd4] hover:text-[#38a3c2]'
+                  ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#c3ccd4] hover:text-[#38a3c2]'
                   : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-[#1a5d74] shadow-xs'
               }`}
               title={viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'}
@@ -1896,7 +1896,7 @@ function estimateNoteHeight(note: NoteItem): number {
             <div
               className={`w-13 h-13 rounded-full flex items-center justify-center mb-3.5 transition-colors ${
                 isDark
-                  ? 'bg-[rgba(56,163,194,0.15)] text-[#38a3c2] border border-[rgba(56,163,194,0.25)]'
+                  ? 'bg-[rgba(56,163,194,0.15)] text-[#38a3c2] border border-white/12'
                   : 'bg-[#f4bebb]/30 text-[#1a5d74] border border-[#ede4d8] shadow-xs'
               }`}
             >
@@ -1925,7 +1925,7 @@ function estimateNoteHeight(note: NoteItem): number {
                 onClick={() => onOpenNewNote(emptyState.typeToCreate)}
                 className={`mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold active:scale-95 transition-all shadow-xs cursor-pointer ${
                   isDark
-                    ? 'bg-[#38a3c2] hover:bg-[#38a3c2]/90 text-[#091216] border border-[#38a3c2]/40 shadow-cyan-950/20'
+                    ? 'bg-[#38a3c2] hover:bg-[#38a3c2]/90 text-black border border-[#38a3c2]/40 shadow-cyan-950/20'
                     : 'bg-[#1a5d74] hover:bg-[#154b5e] text-white border border-[#1a5d74] shadow-[#1a5d74]/20'
                 }`}
               >

@@ -41,7 +41,7 @@ export function NavBar({
         isNavbarFloating
           ? 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-0 right-0 z-30 px-4 flex justify-center pointer-events-none md:hidden'
           : `fixed bottom-0 left-0 right-0 z-30 w-full backdrop-blur-2xl pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 px-4 flex justify-center pointer-events-auto md:hidden transition-colors duration-200 ${
-              isDark ? 'bg-[#0e1317]/95 border-t border-[rgba(56,163,194,0.18)]' : 'bg-[#fcf8f2]/95 border-t border-[#ede4d8]'
+              isDark ? 'bg-black/95' : 'bg-[#fcf8f2]/95'
             }`
       }
     >
@@ -50,7 +50,7 @@ export function NavBar({
           isNavbarFloating
             ? `pointer-events-auto w-full max-w-sm rounded-full px-2 py-1.5 flex items-center justify-between backdrop-blur-2xl transition-all duration-200 border ${
                 isDark
-                  ? 'bg-[#12181d]/95 border-[rgba(56,163,194,0.25)] shadow-[0_12px_36px_rgba(0,0,0,0.6)]'
+                  ? 'bg-[#0a0a0a]/95 border-white/12 shadow-[0_12px_36px_rgba(0,0,0,0.6)]'
                   : 'bg-white/95 border-[#ede4d8] shadow-[0_12px_36px_rgba(26,93,116,0.12)]'
               }`
             : 'w-full max-w-sm px-2 py-1 flex items-center justify-between'
@@ -71,7 +71,7 @@ export function NavBar({
             <motion.div
               layoutId="nav-pill"
               className={`absolute inset-0 rounded-full ${
-                isDark ? 'bg-[#172228] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
+                isDark ? 'bg-[#181818] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
               }`}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             />
@@ -109,7 +109,7 @@ export function NavBar({
             <motion.div
               layoutId="nav-pill"
               className={`absolute inset-0 rounded-full ${
-                isDark ? 'bg-[#172228] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
+                isDark ? 'bg-[#181818] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
               }`}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             />
@@ -163,7 +163,7 @@ export function NavBar({
             <motion.div
               layoutId="nav-pill"
               className={`absolute inset-0 rounded-full ${
-                isDark ? 'bg-[#172228] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
+                isDark ? 'bg-[#181818] border border-[#1a5d74]/50' : 'bg-white shadow-xs border border-[#ede4d8]'
               }`}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
             />

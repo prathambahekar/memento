@@ -39,6 +39,9 @@ import {
   Heading,
   Code,
   Quote,
+  List,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import {
   ThemeMode,
@@ -60,12 +63,14 @@ import {
   detectTodoIcon,
   getTodoIconComponent,
 } from '../lib/todoIcons';
+import { createUniqueId, ensureUniqueTodoItems } from '../lib/noteUtils';
 
 interface NewNoteModalProps {
   isOpen: boolean;
   theme: ThemeMode;
   autoOpenKeyboard?: boolean;
   initialType?: EntryType;
+  initialDraft?: { title: string; content: string; images?: string[] } | null;
   editingNote?: NoteItem | null;
   existingNotes?: NoteItem[];
   onClose: () => void;
@@ -369,8 +374,7 @@ function createSampleAudioBlob(): Blob {
   return new Blob([buffer], { type: 'audio/wav' });
 }
 
-const generateTodoId = () =>
-  `todo-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+const generateTodoId = () => createUniqueId('todo');
 
 const sanitizeEntryType = (t: unknown): EntryType => {
   if (t === 'notes' || t === 'diary' || t === 'passwords' || t === 'todo') {
@@ -379,11 +383,49 @@ const sanitizeEntryType = (t: unknown): EntryType => {
   return 'notes';
 };
 
+const renderInlineMarkdown = (line: string, isDark: boolean) => {
+  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|==[^=]+==)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={idx} className="font-semibold">{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={idx} className="italic">{part.slice(1, -1)}</em>;
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className={`px-1.5 py-0.5 rounded text-[12px] font-mono ${
+            isDark ? 'bg-white/10 text-sky-300' : 'bg-neutral-200/70 text-sky-700'
+          }`}
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith('==') && part.endsWith('==') && part.length > 4) {
+      return (
+        <mark
+          key={idx}
+          className={`px-1 rounded ${
+            isDark ? 'bg-amber-400/25 text-amber-200' : 'bg-amber-200/80 text-neutral-900'
+          }`}
+        >
+          {part.slice(2, -2)}
+        </mark>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+};
+
 export function NewNoteModal({
   isOpen,
   theme,
   autoOpenKeyboard = false,
   initialType = 'notes',
+  initialDraft = null,
   editingNote,
   existingNotes = [],
   onClose,
@@ -395,11 +437,11 @@ export function NewNoteModal({
 
   // Controls whether the drawer opens low (compact) or expanded tall
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isMarkdownPreview, setIsMarkdownPreview] = useState(false);
   const dragStartYRef = useRef<number | null>(null);
 
   // Entry type state (notes, diary, passwords, todo)
   const [entryType, setEntryType] = useState<EntryType>(() => sanitizeEntryType(initialType));
-  const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
 
   // General fields
   const [title, setTitle] = useState('');
@@ -632,7 +674,6 @@ export function NewNoteModal({
 
   const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const todoFloatingInputRef = useRef<HTMLInputElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const plusMenuRef = useRef<HTMLDivElement>(null);
   const plusBtnRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -767,21 +808,21 @@ export function NewNoteModal({
             const lower = line.toLowerCase();
             if (lower.startsWith('aadhaar:') || lower.startsWith('aadhaar number:')) {
               extracted.push({
-                id: `pi-${Date.now()}-1`,
+                id: createUniqueId('pi'),
                 label: 'Aadhaar Number',
                 value: line.split(':')[1]?.trim() || '',
                 isMasked: true,
               });
             } else if (lower.startsWith('pan card:') || lower.startsWith('pan:')) {
               extracted.push({
-                id: `pi-${Date.now()}-2`,
+                id: createUniqueId('pi'),
                 label: 'PAN Card Number',
                 value: line.split(':')[1]?.trim() || '',
                 isMasked: false,
               });
             } else if (lower.startsWith('phone:') || lower.startsWith('mobile:')) {
               extracted.push({
-                id: `pi-${Date.now()}-3`,
+                id: createUniqueId('pi'),
                 label: 'Phone Number',
                 value: line.split(':')[1]?.trim() || '',
                 isMasked: false,
@@ -802,24 +843,39 @@ export function NewNoteModal({
         }
         setSafeTags(editingNote.tags || []);
       } else {
-        setEntryType(sanitizeEntryType(initialType));
-        setTitle('');
-        setContent('');
-        setServiceName('');
+        const nextType = sanitizeEntryType(initialType);
+        setEntryType(nextType);
+        setTitle(initialDraft?.title || '');
+        setContent(initialDraft?.content || '');
+        setServiceName(initialDraft?.title || '');
         setEmailUsername('');
         setPasswordValue('');
-        setSecretNotes('');
-        setShowSecretNotes(false);
+        setSecretNotes(initialDraft?.content || '');
+        setShowSecretNotes(!!initialDraft?.content);
         setShowPassword(false);
-        setTodoItems([]);
+        if (nextType === 'todo' && initialDraft?.content?.trim()) {
+          const parsedLines = initialDraft.content
+            .split('\n')
+            .map((line) => line.replace(/^\s*[-*]\s+/, '').trim())
+            .filter(Boolean)
+            .map((text) => ({
+              id: generateTodoId(),
+              text,
+              completed: false,
+            }));
+          setTodoItems(parsedLines);
+        } else {
+          setTodoItems([]);
+        }
         setHasVoiceNote(false);
         setVoiceNotes([]);
-        setAttachedImages([]);
+        setAttachedImages(initialDraft?.images || []);
         setAttachedDocs([]);
         setPersonalInfoFields([]);
         setSafeSection('ids');
         setSafeTags([]);
       }
+      setIsMarkdownPreview(false);
 
       setLinkedExistingNote(editingNote || null);
       setShowTitleSuggestions(false);
@@ -851,7 +907,6 @@ export function NewNoteModal({
       }
       setNewTodoInput('');
       setIsPlusMenuOpen(false);
-      setIsTypeDropdownOpen(false);
       setIsRecordingAudio(false);
       setRecordingDuration(0);
       setIsListeningSpeech(false);
@@ -897,9 +952,11 @@ export function NewNoteModal({
   useEffect(() => {
     if (contentTextareaRef.current) {
       contentTextareaRef.current.style.height = 'auto';
+      const minH = isExpanded ? 260 : 68;
+      const maxH = isExpanded ? 520 : 180;
       const targetHeight = Math.min(
-        Math.max(contentTextareaRef.current.scrollHeight, 68),
-        isExpanded ? 360 : 180
+        Math.max(contentTextareaRef.current.scrollHeight, minH),
+        maxH
       );
       contentTextareaRef.current.style.height = `${targetHeight}px`;
     }
@@ -954,7 +1011,7 @@ export function NewNoteModal({
       const unmerged = todoItems.filter(
         (it) => !existingTexts.has(it.text.trim().toLowerCase())
       );
-      setTodoItems([...existingItems, ...unmerged]);
+      setTodoItems(ensureUniqueTodoItems([...existingItems, ...unmerged], note.id));
     } else {
       if (note.content && !content) {
         setContent(note.content);
@@ -1000,15 +1057,9 @@ export function NewNoteModal({
     };
   }, []);
 
-  // Click outside listeners for dropdowns
+  // Click outside listener for plus menu
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
-        setIsTypeDropdownOpen(false);
-      }
       if (
         plusMenuRef.current &&
         !plusMenuRef.current.contains(e.target as Node) &&
@@ -1139,7 +1190,7 @@ export function NewNoteModal({
             else sizeStr = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
 
             const newDoc: DocumentAttachment = {
-              id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+              id: createUniqueId('doc'),
               name: file.name,
               size: sizeStr,
               type: file.type || 'application/octet-stream',
@@ -1164,7 +1215,7 @@ export function NewNoteModal({
   const handleAddPersonalInfoField = (label: string, defaultValue = '', isMasked = false) => {
     triggerHaptic('selection');
     const newField: PersonalInfoField = {
-      id: `pi-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      id: createUniqueId('pi'),
       label,
       value: defaultValue,
       isMasked,
@@ -1340,7 +1391,7 @@ export function NewNoteModal({
           setVoiceNotes((prev) => [
             ...prev,
             {
-              id: Date.now().toString(),
+              id: createUniqueId('vn'),
               audioUrl: url,
               duration: finalDur,
               createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1397,7 +1448,7 @@ export function NewNoteModal({
       setVoiceNotes((prev) => [
         ...prev,
         {
-          id: Date.now().toString(),
+          id: createUniqueId('vn'),
           audioUrl: url,
           duration: finalDur,
           createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1644,7 +1695,7 @@ export function NewNoteModal({
         const finalTodoItems = [...todoItems];
         if (newTodoInput.trim()) {
           finalTodoItems.push({
-            id: Date.now().toString(),
+            id: generateTodoId(),
             text: newTodoInput.trim(),
             completed: false,
           });
@@ -1723,7 +1774,7 @@ export function NewNoteModal({
       const finalTodoItems = [...todoItems];
       if (newTodoInput.trim()) {
         finalTodoItems.push({
-          id: Date.now().toString(),
+          id: generateTodoId(),
           text: newTodoInput.trim(),
           completed: false,
         });
@@ -1766,7 +1817,6 @@ export function NewNoteModal({
   const isDesktop = useIsDesktop();
   const keyboardOffset = useKeyboardOffset();
   const safeEntryType: EntryType = typeConfig[entryType] ? entryType : 'notes';
-  const ActiveIcon = typeConfig[safeEntryType].icon;
 
   return (
     <AnimatePresence>
@@ -1797,12 +1847,14 @@ export function NewNoteModal({
                 ? { duration: 0.18, ease: [0.16, 1, 0.3, 1] }
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
-            className={`relative w-full max-w-md md:max-w-xl mx-auto rounded-t-[28px] md:rounded-[28px] pt-2 md:pt-5 pb-5 px-5 md:px-7 shadow-2xl flex flex-col ${
+            className={`relative w-full mx-auto rounded-t-[28px] md:rounded-[28px] pt-2 md:pt-5 pb-5 px-5 md:px-7 shadow-2xl flex flex-col ${
               isExpanded
-                ? 'h-[86vh] md:h-auto md:max-h-[85vh]'
-                : 'h-auto max-h-[88vh] md:max-h-[85vh]'
-            } overflow-hidden transition-[height,max-height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900 border border-[#ede4d8]'
+                ? 'max-w-md md:max-w-3xl h-[86vh] md:h-[82vh]'
+                : 'max-w-md md:max-w-xl h-auto max-h-[88vh] md:max-h-[85vh]'
+            } ${
+              isSuggestionsActive ? 'overflow-visible' : 'overflow-hidden'
+            } transition-[height,max-height,max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isDark ? 'bg-[#0a0a0a] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900 border border-[#ede4d8]'
             }`}
           >
             {/* Top subtle drag pill (mobile only) - tap or drag up to expand length, drag down to collapse */}
@@ -1841,7 +1893,7 @@ export function NewNoteModal({
                   isDark
                     ? isExpanded
                       ? 'bg-[#38a3c2]/50'
-                      : 'bg-[rgba(56,163,194,0.25)]'
+                      : 'bg-white/15'
                     : isExpanded
                     ? 'bg-[#1a5d74]/50'
                     : 'bg-[#ede4d8]'
@@ -1849,117 +1901,85 @@ export function NewNoteModal({
               />
             </div>
 
-            {/* Header: Left interactive Dropdown Menu (Icon + Text) and Right Save button */}
-            <div className="flex items-center justify-between py-1.5 relative z-30">
-              {/* Left: Interactive Dropdown Menu combining Icon + Text */}
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  id="entry-type-dropdown-btn"
-                  type="button"
-                  onClick={() => setIsTypeDropdownOpen((prev) => !prev)}
-                  className={`h-9 pl-1.5 pr-3 rounded-full flex items-center gap-2 active:scale-95 transition-all select-none ${
-                    isDark
-                      ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#fbfaf7] border border-[rgba(56,163,194,0.22)]'
-                      : 'bg-[#faf6f0] hover:bg-[#ede4d8] text-[#1a5d74] border border-[#ede4d8]'
-                  }`}
-                >
-                  <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                      typeConfig[safeEntryType].getBgClass(isDark)
-                    }`}
-                  >
-                    <ActiveIcon className="w-3.5 h-3.5 stroke-[2]" />
-                  </div>
-                  <span className="text-sm font-semibold tracking-tight">
-                    {typeConfig[safeEntryType].label}
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
-                      isTypeDropdownOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
+            {/* Header: Left segmented icon tabs (Note, Todo, Safe, Diary) and Right Save button */}
+            <div className="flex items-center justify-between gap-2 py-1.5 relative z-30">
+              {/* Left: Icon Tabs (replaces dropdown) */}
+              <div
+                role="tablist"
+                aria-label="Entry format"
+                className={`inline-flex items-center p-1 rounded-full border transition-colors ${
+                  isDark
+                    ? 'bg-[#111111] border-white/10'
+                    : 'bg-[#faf6f0] border-[#ede4d8]'
+                }`}
+              >
+                {(['notes', 'todo', 'passwords', 'diary'] as EntryType[]).map((typeKey) => {
+                  const item = typeConfig[typeKey];
+                  const ItemIcon = item.icon;
+                  const isSelected = safeEntryType === typeKey;
+                  const activeIconColor =
+                    typeKey === 'notes'
+                      ? isDark
+                        ? 'text-sky-400'
+                        : 'text-sky-600'
+                      : typeKey === 'todo'
+                      ? isDark
+                        ? 'text-emerald-400'
+                        : 'text-emerald-600'
+                      : typeKey === 'passwords'
+                      ? isDark
+                        ? 'text-amber-400'
+                        : 'text-amber-600'
+                      : isDark
+                      ? 'text-purple-400'
+                      : 'text-purple-600';
 
-                {/* Backdrop to close format dropdown when tapping outside */}
-                {isTypeDropdownOpen && (
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setIsTypeDropdownOpen(false)}
-                  />
-                )}
-
-                {/* Dropdown Menu popover: Sleek, compact, minimal format selector opening on the left */}
-                <AnimatePresence>
-                  {isTypeDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                      transition={{ duration: 0.15 }}
-                      className={`absolute left-0 top-11 w-44 rounded-2xl p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 border backdrop-blur-xl ${
-                        isDark
-                          ? 'bg-[#151c22]/98 border-[rgba(56,163,194,0.25)] text-[#fbfaf7] shadow-black/80'
-                          : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-[#1a5d74] shadow-neutral-200/80'
+                  return (
+                    <button
+                      key={typeKey}
+                      id={`select-type-${typeKey}`}
+                      role="tab"
+                      aria-selected={isSelected}
+                      aria-label={item.label}
+                      title={item.label}
+                      type="button"
+                      onClick={() => {
+                        if (typeKey === 'diary' && onOpenDiaryDraft) {
+                          triggerHaptic('selection');
+                          onOpenDiaryDraft({
+                            title,
+                            content,
+                            images: attachedImages,
+                          });
+                          onClose();
+                          return;
+                        }
+                        setEntryType(typeKey);
+                        triggerHaptic('selection');
+                      }}
+                      className={`relative w-8.5 h-8.5 rounded-full flex items-center justify-center transition-colors cursor-pointer select-none active:scale-95 ${
+                        isSelected
+                          ? activeIconColor
+                          : isDark
+                          ? 'text-neutral-500 hover:text-neutral-200'
+                          : 'text-neutral-500 hover:text-neutral-900'
                       }`}
                     >
-                      <div
-                        className={`text-[9.5px] font-semibold tracking-wider uppercase px-2.5 py-1 ${
-                          isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'
-                        }`}
-                      >
-                        Format
-                      </div>
-
-                      {(Object.keys(typeConfig) as EntryType[]).map((typeKey) => {
-                        const item = typeConfig[typeKey];
-                        const ItemIcon = item.icon;
-                        const isSelected = entryType === typeKey;
-                        return (
-                          <button
-                            key={typeKey}
-                            id={`select-type-${typeKey}`}
-                            type="button"
-                            onClick={() => {
-                              if (typeKey === 'diary' && onOpenDiaryDraft) {
-                                setIsTypeDropdownOpen(false);
-                                triggerHaptic('selection');
-                                onOpenDiaryDraft({
-                                  title,
-                                  content,
-                                  images: attachedImages,
-                                });
-                                onClose();
-                                return;
-                              }
-                              setEntryType(typeKey);
-                              setIsTypeDropdownOpen(false);
-                              triggerHaptic('selection');
-                            }}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs transition-colors ${
-                              isSelected
-                                ? isDark
-                                  ? 'bg-[#1b232a] text-[#38a3c2] font-semibold border border-[rgba(56,163,194,0.3)]'
-                                  : 'bg-[#f4bebb]/30 text-[#1a5d74] font-semibold border border-[#f4bebb]/60'
-                                : isDark
-                                ? 'hover:bg-[#1b232a]/60 text-[#c3ccd4]'
-                                : 'hover:bg-[#ede4d8]/60 text-neutral-700'
-                            }`}
-                          >
-                            <div
-                              className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                                item.getBgClass(isDark)
-                              }`}
-                            >
-                              <ItemIcon className="w-3.5 h-3.5 stroke-[2]" />
-                            </div>
-                            <span className="flex-1 text-xs truncate">{item.label}</span>
-                            {isSelected && <Check className="w-3.5 h-3.5 text-[#38a3c2] dark:text-[#38a3c2] stroke-[2.5]" />}
-                          </button>
-                        );
-                      })}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      {isSelected && (
+                        <motion.span
+                          layoutId="composer-format-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className={`absolute inset-0 rounded-full ${
+                            isDark
+                              ? 'bg-[#1f1f1f] border border-white/12 shadow-xs'
+                              : 'bg-white border border-[#ede4d8] shadow-xs'
+                          }`}
+                        />
+                      )}
+                      <ItemIcon className="w-4 h-4 relative z-10 stroke-[2]" />
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Right controls: Save button & Close button */}
@@ -1971,7 +1991,7 @@ export function NewNoteModal({
                   onClick={handleSave}
                   className={`h-8 px-4 rounded-full flex items-center gap-1.5 font-medium text-xs active:scale-95 transition-all shadow-sm ${
                     isDark
-                      ? 'bg-[#38a3c2] text-[#091216] font-semibold hover:bg-[#38a3c2]/90 shadow-cyan-950/30'
+                      ? 'bg-[#38a3c2] text-black font-semibold hover:bg-[#38a3c2]/90 shadow-cyan-950/30'
                       : 'bg-[#1a5d74] text-white hover:bg-[#154a5c] shadow-teal-900/20'
                   }`}
                 >
@@ -2000,12 +2020,14 @@ export function NewNoteModal({
             {/* DYNAMIC BODY: Fluid and borderless (NO split lines anywhere) */}
             <div
               className={`${
-                isExpanded ? 'flex-1' : ''
+                isExpanded ? 'flex-1 min-h-0' : 'max-h-[60vh] md:max-h-[64vh]'
               } ${
-                isSuggestionsActive || showTodoIconPicker ? 'overflow-visible relative z-50' : 'overflow-y-auto'
+                isSuggestionsActive
+                  ? 'overflow-visible relative z-50'
+                  : 'overflow-y-auto'
               } no-scrollbar pt-1.5 ${
                 entryType === 'todo' ? 'pb-4' : 'pb-2'
-              } max-h-[60vh] md:max-h-[64vh] transition-all`}
+              } transition-all`}
             >
               <AnimatePresence mode="wait">
                 {/* 1. DIARY FORMAT (Clean, elegant notepad) */}
@@ -2596,7 +2618,8 @@ export function NewNoteModal({
                     className="space-y-3"
                   >
                     <div
-                      className={`relative ${isSuggestionsActive || showTodoIconPicker ? 'z-50' : ''}`}
+                      ref={todoIconPickerRef}
+                      className={`relative ${isSuggestionsActive ? 'z-50' : ''}`}
                       onClick={handleTitleBarClick}
                       onDoubleClick={handleTitleBarDoubleClick}
                       onTouchEnd={handleTitleBarTouchEnd}
@@ -2632,110 +2655,102 @@ export function NewNoteModal({
                         />
 
                         {/* Icon option button at the right */}
-                        <div className={`relative shrink-0 ${showTodoIconPicker ? 'z-50' : 'z-30'}`} ref={todoIconPickerRef}>
-                          <button
-                            id="todo-icon-option-btn"
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              triggerHaptic('light');
-                              setShowTitleSuggestions(false);
-                              setShowTodoIconPicker((prev) => !prev);
-                            }}
-                            className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 active:scale-95 transition-all border ${
-                              isDark
-                                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25 shadow-xs'
-                                : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100 shadow-xs'
-                            }`}
-                            title="Choose list icon"
-                            aria-label="Choose list icon"
-                          >
-                            {(() => {
-                              const effectiveIconId = todoIcon || detectTodoIcon(title);
-                              const ActiveIcon = getTodoIconComponent(effectiveIconId, title);
-                              return <ActiveIcon className="w-5 h-5 stroke-[2]" />;
-                            })()}
-                          </button>
-
-                          {/* Popover to pick icon */}
-                          <AnimatePresence>
-                            {showTodoIconPicker && (
-                              <>
-                                {/* Invisible backdrop to close picker and prevent overlapping clicks */}
-                                <div
-                                  className="fixed inset-0 z-50"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setShowTodoIconPicker(false);
-                                  }}
-                                />
-
-                                <motion.div
-                                  initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: 3, scale: 0.95 }}
-                                  transition={{ duration: 0.15 }}
-                                  className={`absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2.5rem)] p-2.5 rounded-2xl border shadow-2xl z-[60] max-h-[min(320px,calc(100vh-180px))] flex flex-col ${
-                                    isDark
-                                      ? 'bg-[#151518] border-neutral-800 text-white shadow-[0_20px_50px_rgba(0,0,0,0.85)]'
-                                      : 'bg-white border-neutral-200 text-neutral-900 shadow-[0_20px_40px_rgba(0,0,0,0.15)]'
-                                  }`}
-                                >
-                                  {/* Header without split line */}
-                                  <div className="flex items-center justify-between px-1 pb-2 shrink-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-neutral-400">
-                                        List Icon
-                                      </span>
-                                    </div>
-                                    <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 dark:text-emerald-300 border border-emerald-500/30 truncate max-w-[130px]">
-                                      {TODO_ICON_OPTIONS.find((o) => o.id === (todoIcon || detectTodoIcon(title)))?.name || 'Icon'}
-                                    </span>
-                                  </div>
-
-                                  {/* Icons Grid */}
-                                  <div className="grid grid-cols-4 gap-1 max-h-48 sm:max-h-56 overflow-y-auto no-scrollbar pr-0.5">
-                                    {TODO_ICON_OPTIONS.map((opt) => {
-                                      const IconComp = opt.icon;
-                                      const currentEffective = todoIcon || detectTodoIcon(title);
-                                      const isSelected = currentEffective === opt.id;
-                                      return (
-                                        <button
-                                          key={opt.id}
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            triggerHaptic('selection');
-                                            setTodoIcon(opt.id);
-                                            setIsCustomTodoIconSelected(true);
-                                            setShowTodoIconPicker(false);
-                                          }}
-                                          className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all cursor-pointer ${
-                                            isSelected
-                                              ? isDark
-                                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/60 shadow-xs shadow-emerald-500/10 scale-[1.02]'
-                                                : 'bg-emerald-50 text-emerald-700 border border-emerald-300 shadow-xs shadow-emerald-200 scale-[1.02]'
-                                              : isDark
-                                              ? 'text-neutral-400 hover:text-white hover:bg-neutral-800/80 border border-neutral-800/70 bg-[#1a1a1e]/60'
-                                              : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 border border-neutral-200/70 bg-neutral-50/60'
-                                          }`}
-                                          title={opt.name}
-                                        >
-                                          <IconComp className="w-4.5 h-4.5 stroke-[2]" />
-                                          <span className="text-[9px] truncate max-w-[50px] mt-0.5 font-medium select-none">
-                                            {opt.shortLabel}
-                                          </span>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </motion.div>
-                              </>
-                            )}
-                          </AnimatePresence>
-                        </div>
+                        <button
+                          id="todo-icon-option-btn"
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            triggerHaptic('light');
+                            setShowTitleSuggestions(false);
+                            setShowTodoIconPicker((prev) => !prev);
+                          }}
+                          className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 active:scale-95 transition-all border cursor-pointer ${
+                            showTodoIconPicker
+                              ? isDark
+                                ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/50'
+                                : 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                              : isDark
+                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25 shadow-xs'
+                              : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100 shadow-xs'
+                          }`}
+                          title="Choose list icon"
+                          aria-label="Choose list icon"
+                          aria-expanded={showTodoIconPicker}
+                        >
+                          {(() => {
+                            const effectiveIconId = todoIcon || detectTodoIcon(title);
+                            const ActiveIcon = getTodoIconComponent(effectiveIconId, title);
+                            return <ActiveIcon className="w-5 h-5 stroke-[2]" />;
+                          })()}
+                        </button>
                       </div>
+
+                      {/* In-flow List Icon Picker (grows cleanly inside the drawer with zero clipping) */}
+                      <AnimatePresence>
+                        {showTodoIconPicker && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                            className="overflow-hidden"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div
+                              className={`mt-2.5 p-2.5 rounded-2xl border ${
+                                isDark
+                                  ? 'bg-[#111111] border-white/10 text-white'
+                                  : 'bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between px-1 pb-2">
+                                <span className="text-[11px] font-medium text-neutral-500">
+                                  List icon
+                                </span>
+                                <span className={`text-[11px] font-medium ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                                  {TODO_ICON_OPTIONS.find((o) => o.id === (todoIcon || detectTodoIcon(title)))?.shortLabel || 'Checklist'}
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-5 sm:grid-cols-6 gap-1 max-h-48 overflow-y-auto no-scrollbar">
+                                {TODO_ICON_OPTIONS.map((opt) => {
+                                  const IconComp = opt.icon;
+                                  const currentEffective = todoIcon || detectTodoIcon(title);
+                                  const isSelected = currentEffective === opt.id;
+                                  return (
+                                    <button
+                                      key={opt.id}
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        triggerHaptic('selection');
+                                        setTodoIcon(opt.id);
+                                        setIsCustomTodoIconSelected(true);
+                                        setShowTodoIconPicker(false);
+                                      }}
+                                      className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl transition-colors cursor-pointer border ${
+                                        isSelected
+                                          ? isDark
+                                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                                            : 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                          : isDark
+                                          ? 'text-neutral-400 hover:text-white hover:bg-white/[0.06] border-transparent'
+                                          : 'text-neutral-600 hover:text-neutral-900 hover:bg-white border-transparent'
+                                      }`}
+                                      title={opt.name}
+                                    >
+                                      <IconComp className="w-4 h-4 stroke-[2]" />
+                                      <span className="text-[9.5px] truncate max-w-full mt-1 font-medium select-none">
+                                        {opt.shortLabel}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       {/* Linked existing list indicator badge */}
                       {linkedExistingNote && (
@@ -2985,103 +3000,98 @@ export function NewNoteModal({
                       </AnimatePresence>
                     </div>
 
-                    {/* Markdown Formatting Toolbar */}
-                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 select-none">
-                      <button
-                        type="button"
-                        onClick={() => insertMarkdown('**', '**')}
-                        className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                          isDark ? 'hover:bg-neutral-800 text-neutral-300' : 'hover:bg-neutral-200 text-neutral-700'
+                    {isMarkdownPreview ? (
+                      <div
+                        onClick={() => setIsMarkdownPreview(false)}
+                        className={`w-full min-h-[140px] rounded-2xl p-3 text-[14.5px] leading-relaxed cursor-text space-y-1.5 border ${
+                          isDark
+                            ? 'bg-[#111111]/60 border-white/10 text-neutral-200'
+                            : 'bg-[#faf6f0]/70 border-[#ede4d8] text-neutral-800'
                         }`}
-                        title="Bold (**text**)"
                       >
-                        <Bold className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => insertMarkdown('*', '*')}
-                        className={`p-1.5 rounded-lg text-xs italic transition-colors cursor-pointer ${
-                          isDark ? 'hover:bg-neutral-800 text-neutral-300' : 'hover:bg-neutral-200 text-neutral-700'
-                        }`}
-                        title="Italic (*text*)"
-                      >
-                        <Italic className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => insertMarkdown('### ')}
-                        className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                          isDark ? 'hover:bg-neutral-800 text-neutral-300' : 'hover:bg-neutral-200 text-neutral-700'
-                        }`}
-                        title="Heading (### )"
-                      >
-                        <Heading className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => insertMarkdown('- ')}
-                        className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                          isDark ? 'hover:bg-neutral-800 text-neutral-300' : 'hover:bg-neutral-200 text-neutral-700'
-                        }`}
-                        title="Bullet List (- )"
-                      >
-                        <span className="text-xs font-mono">• list</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => insertMarkdown('`', '`')}
-                        className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                          isDark ? 'hover:bg-neutral-800 text-neutral-300' : 'hover:bg-neutral-200 text-neutral-700'
-                        }`}
-                        title="Code (`code`)"
-                      >
-                        <Code className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => insertMarkdown('> ')}
-                        className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                          isDark ? 'hover:bg-neutral-800 text-neutral-300' : 'hover:bg-neutral-200 text-neutral-700'
-                        }`}
-                        title="Quote (> )"
-                      >
-                        <Quote className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <textarea
-                      ref={contentTextareaRef}
-                      value={content}
-                      onChange={(e) => {
-                        setContent(e.target.value);
-                        e.target.style.height = 'auto';
-                        e.target.style.height = `${Math.min(
-                          Math.max(e.target.scrollHeight, 68),
-                          isExpanded ? 360 : 180
-                        )}px`;
-                      }}
-                      onKeyDown={handleContentKeyDown}
-                      placeholder="Write your thoughts..."
-                      rows={attachedImages.length > 0 ? 2 : 3}
-                      className={`w-full bg-transparent text-sm placeholder:text-neutral-600 focus:outline-none resize-none leading-relaxed transition-[height] ${
-                        isDark ? 'text-neutral-200' : 'text-neutral-700'
-                      }`}
-                    />
-
-                    {/* Word and Character Counter (Clean unboxed text) */}
-                    <div className="flex items-center justify-between text-[11px] text-neutral-400 select-none pt-1">
-                      <div className="flex items-center gap-1.5">
-                        <span>{wordCount} {wordCount === 1 ? 'word' : 'words'}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{charCount} chars</span>
-                        {wordCount > 10 && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{readTimeMin} min read</span>
-                          </>
+                        {content.trim() ? (
+                          content.split('\n').map((line, lIdx) => {
+                            if (line.startsWith('### ')) {
+                              return (
+                                <h3 key={lIdx} className="text-base font-bold tracking-tight pt-1">
+                                  {renderInlineMarkdown(line.slice(4), isDark)}
+                                </h3>
+                              );
+                            }
+                            if (line.startsWith('## ')) {
+                              return (
+                                <h2 key={lIdx} className="text-lg font-bold tracking-tight pt-1">
+                                  {renderInlineMarkdown(line.slice(3), isDark)}
+                                </h2>
+                              );
+                            }
+                            if (line.startsWith('> ')) {
+                              return (
+                                <blockquote
+                                  key={lIdx}
+                                  className={`pl-3 border-l-2 italic ${
+                                    isDark ? 'border-sky-400/50 text-neutral-400' : 'border-sky-600/50 text-neutral-600'
+                                  }`}
+                                >
+                                  {renderInlineMarkdown(line.slice(2), isDark)}
+                                </blockquote>
+                              );
+                            }
+                            if (line.startsWith('- [x] ') || line.startsWith('- [X] ')) {
+                              return (
+                                <div key={lIdx} className="flex items-center gap-2 line-through text-neutral-500">
+                                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                                  <span>{renderInlineMarkdown(line.slice(6), isDark)}</span>
+                                </div>
+                              );
+                            }
+                            if (line.startsWith('- [ ] ')) {
+                              return (
+                                <div key={lIdx} className="flex items-center gap-2">
+                                  <span className="w-3.5 h-3.5 rounded border border-neutral-500/60 shrink-0" />
+                                  <span>{renderInlineMarkdown(line.slice(6), isDark)}</span>
+                                </div>
+                              );
+                            }
+                            if (line.startsWith('- ') || line.startsWith('* ')) {
+                              return (
+                                <div key={lIdx} className="flex items-start gap-2 pl-1">
+                                  <span className="text-sky-400 mt-0.5">•</span>
+                                  <span>{renderInlineMarkdown(line.slice(2), isDark)}</span>
+                                </div>
+                              );
+                            }
+                            if (!line.trim()) {
+                              return <div key={lIdx} className="h-2" />;
+                            }
+                            return <p key={lIdx}>{renderInlineMarkdown(line, isDark)}</p>;
+                          })
+                        ) : (
+                          <p className="text-neutral-500 text-sm italic">Nothing to preview yet. Tap to start writing...</p>
                         )}
                       </div>
-                    </div>
+                    ) : (
+                      <textarea
+                        ref={contentTextareaRef}
+                        value={content}
+                        onChange={(e) => {
+                          setContent(e.target.value);
+                          e.target.style.height = 'auto';
+                          const minH = isExpanded ? 260 : 140;
+                          const maxH = isExpanded ? 520 : 220;
+                          e.target.style.height = `${Math.min(
+                            Math.max(e.target.scrollHeight, minH),
+                            maxH
+                          )}px`;
+                        }}
+                        onKeyDown={handleContentKeyDown}
+                        placeholder="Write your thoughts..."
+                        rows={isExpanded ? 10 : attachedImages.length > 0 ? 4 : 6}
+                        className={`w-full ${isExpanded ? 'min-h-[260px]' : 'min-h-[140px]'} bg-transparent text-[14.5px] placeholder:text-neutral-600 focus:outline-none resize-none leading-relaxed transition-[height] ${
+                          isDark ? 'text-neutral-200' : 'text-neutral-700'
+                        }`}
+                      />
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -3435,7 +3445,364 @@ export function NewNoteModal({
               className="hidden"
             />
 
-            {/* FLOATING ACTION / SUB-MENU NAV BAR */}
+            {/* SINGLE UNIFIED MINIMAL BOTTOM BAR (Notes mode) OR FLOATING ACTION BAR (Todo / Safe modes) */}
+            {entryType === 'notes' ? (
+              <div className="pt-2 pb-0.5 space-y-1.5 relative z-30 select-none">
+                {/* Quiet status line: bottom-left word/char count + dictation notice */}
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-neutral-500 tabular-nums">
+                    <span>{wordCount} {wordCount === 1 ? 'word' : 'words'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{charCount} chars</span>
+                    {wordCount > 10 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{readTimeMin} min read</span>
+                      </>
+                    )}
+                  </div>
+                  {isListeningSpeech && (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      Listening
+                    </span>
+                  )}
+                  {speechNotice && !isListeningSpeech && (
+                    <span className="text-[10px] text-neutral-400 truncate max-w-[160px]">
+                      {speechNotice}
+                    </span>
+                  )}
+                </div>
+
+                {/* Single Unified Bottom Bar */}
+                <div className="relative">
+                  <div
+                    className={`flex items-center justify-between gap-1 px-1.5 py-1 rounded-2xl border backdrop-blur-xl ${
+                      isDark
+                        ? 'bg-[#111111]/95 border-white/10'
+                        : 'bg-[#faf6f0]/95 border-[#ede4d8]'
+                    }`}
+                  >
+                    {/* Left: Formatting actions */}
+                    <div className="flex items-center gap-0.5 overflow-x-auto no-scrollbar min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMarkdownPreview(false);
+                          insertMarkdown('**', '**');
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Bold (**text**)"
+                        aria-label="Bold"
+                      >
+                        <Bold className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMarkdownPreview(false);
+                          insertMarkdown('*', '*');
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Italic (*text*)"
+                        aria-label="Italic"
+                      >
+                        <Italic className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMarkdownPreview(false);
+                          insertMarkdown('### ');
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Heading (### )"
+                        aria-label="Heading"
+                      >
+                        <Heading className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMarkdownPreview(false);
+                          insertMarkdown('- ');
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Bullet List (- )"
+                        aria-label="Bullet list"
+                      >
+                        <List className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMarkdownPreview(false);
+                          insertMarkdown('`', '`');
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Code (`code`)"
+                        aria-label="Inline code"
+                      >
+                        <Code className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsMarkdownPreview(false);
+                          insertMarkdown('> ');
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-300 hover:text-white'
+                            : 'hover:bg-white text-neutral-600 hover:text-neutral-900'
+                        }`}
+                        title="Quote (> )"
+                        aria-label="Quote"
+                      >
+                        <Quote className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Right: Preview, Insert (+), Dictate (Mic), Expand */}
+                    <div className="flex items-center gap-0.5 shrink-0 pl-1">
+                      <div
+                        className={`w-[1px] h-4 mr-1 rounded-full ${
+                          isDark ? 'bg-white/12' : 'bg-[#ede4d8]'
+                        }`}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          setIsMarkdownPreview((prev) => !prev);
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                          isMarkdownPreview
+                            ? isDark
+                              ? 'bg-[#1f1f1f] text-sky-400'
+                              : 'bg-white text-sky-600 shadow-2xs'
+                            : isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-400 hover:text-white'
+                            : 'hover:bg-white text-neutral-500 hover:text-neutral-900'
+                        }`}
+                        title={isMarkdownPreview ? 'Edit markdown' : 'Preview formatted note'}
+                        aria-label={isMarkdownPreview ? 'Edit markdown' : 'Preview formatted note'}
+                      >
+                        {isMarkdownPreview ? (
+                          <PenLine className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      <button
+                        ref={plusBtnRef}
+                        id="drawer-plus-btn"
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('selection');
+                          setIsPlusMenuOpen((prev) => !prev);
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                          isPlusMenuOpen
+                            ? isDark
+                              ? 'bg-[#38a3c2] text-black rotate-45'
+                              : 'bg-[#1a5d74] text-white rotate-45'
+                            : isDark
+                            ? 'hover:bg-[#1f1f1f] text-[#38a3c2]'
+                            : 'hover:bg-white text-[#1a5d74]'
+                        }`}
+                        aria-label="Insert and media menu"
+                        title="Insert photo, doc, timestamp, checkbox or voice"
+                      >
+                        <Plus className="w-3.5 h-3.5 transition-transform duration-200" />
+                      </button>
+
+                      <button
+                        id="drawer-mic-btn"
+                        type="button"
+                        onClick={handleToggleSpeechToText}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                          isListeningSpeech
+                            ? 'bg-emerald-500 text-white animate-pulse shadow-sm shadow-emerald-500/40'
+                            : isDark
+                            ? 'hover:bg-[#1f1f1f] text-[#38a3c2]'
+                            : 'hover:bg-white text-[#1a5d74]'
+                        }`}
+                        aria-label="Speech to text"
+                        title={isListeningSpeech ? 'Stop dictation' : 'Speech to text (dictate)'}
+                      >
+                        {isListeningSpeech ? (
+                          <MicOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Mic className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('light');
+                          setIsExpanded((prev) => !prev);
+                        }}
+                        className={`w-7 h-7 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                          isExpanded
+                            ? isDark
+                              ? 'bg-[#1f1f1f] text-[#38a3c2]'
+                              : 'bg-white text-[#1a5d74] shadow-2xs'
+                            : isDark
+                            ? 'hover:bg-[#1f1f1f] text-neutral-400 hover:text-white'
+                            : 'hover:bg-white text-neutral-500 hover:text-neutral-900'
+                        }`}
+                        title={isExpanded ? 'Compact height' : 'Expand height'}
+                        aria-label={isExpanded ? 'Compact height' : 'Expand height'}
+                      >
+                        {isExpanded ? (
+                          <Minimize2 className="w-3.5 h-3.5" />
+                        ) : (
+                          <Maximize2 className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* '+' Popup Menu opening upward above unified bottom bar */}
+                  <AnimatePresence>
+                    {isPlusMenuOpen && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setIsPlusMenuOpen(false)}
+                        />
+                        <motion.div
+                          ref={plusMenuRef}
+                          initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                          transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                          className={`absolute bottom-full right-0 mb-2 w-52 rounded-2xl p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.65)] z-50 border backdrop-blur-2xl ${
+                            isDark
+                              ? 'bg-[#111111]/98 border-white/12 text-[#fbfaf7] shadow-black/70'
+                              : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-[#1a5d74] shadow-neutral-200/80'
+                          }`}
+                        >
+                          <div
+                            className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 ${
+                              isDark ? 'text-[#38a3c2]' : 'text-[#1a5d74]'
+                            }`}
+                          >
+                            Insert & Media
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsPlusMenuOpen(false);
+                              triggerHaptic('selection');
+                              fileInputRef.current?.click();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                              isDark ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]' : 'hover:bg-[#ede4d8] text-neutral-800'
+                            }`}
+                          >
+                            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-50 text-sky-600'}`}>
+                              <ImageIcon className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="font-medium">Attach Photo</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsPlusMenuOpen(false);
+                              triggerHaptic('selection');
+                              docInputRef.current?.click();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                              isDark ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]' : 'hover:bg-[#ede4d8] text-neutral-800'
+                            }`}
+                          >
+                            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isDark ? 'bg-indigo-500/15 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
+                              <FileText className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="font-medium">Attach Document</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsPlusMenuOpen(false);
+                              handleInsertTimestamp();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                              isDark ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]' : 'hover:bg-[#ede4d8] text-neutral-800'
+                            }`}
+                          >
+                            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isDark ? 'bg-amber-500/15 text-amber-400' : 'bg-amber-50 text-amber-600'}`}>
+                              <Clock className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="font-medium">Insert Timestamp</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsPlusMenuOpen(false);
+                              setIsMarkdownPreview(false);
+                              handleInsertChecklist();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                              isDark ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]' : 'hover:bg-[#ede4d8] text-neutral-800'
+                            }`}
+                          >
+                            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
+                              <ListTodo className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="font-medium">Insert Checkbox</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              startVoiceRecording();
+                            }}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                              isDark ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]' : 'hover:bg-[#ede4d8] text-neutral-800'
+                            }`}
+                          >
+                            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isDark ? 'bg-rose-500/15 text-rose-400' : 'bg-rose-50 text-rose-600'}`}>
+                              <Mic className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="font-medium">Record Voice Note</span>
+                          </button>
+                        </motion.div>
+                      </>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+            ) : (
             <div className={`pt-3 pb-1 flex flex-col items-center justify-center relative ${
               isPlusMenuOpen ? 'z-40' : 'z-10'
             }`}>
@@ -3488,7 +3855,7 @@ export function NewNoteModal({
                       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                       className={`absolute bottom-16 w-52 rounded-2xl p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.6)] z-50 border backdrop-blur-2xl ${
                         isDark
-                          ? 'bg-[#151c22]/98 border-[rgba(56,163,194,0.25)] text-[#fbfaf7] shadow-black/60'
+                          ? 'bg-[#111111]/98 border-white/12 text-[#fbfaf7] shadow-black/60'
                           : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-[#1a5d74] shadow-neutral-200/80'
                       }`}
                     >
@@ -3510,7 +3877,7 @@ export function NewNoteModal({
                       }}
                       className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
                         isDark
-                          ? 'hover:bg-[#1b232a] text-[#fbfaf7]'
+                          ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]'
                           : 'hover:bg-[#ede4d8] text-neutral-800'
                       }`}
                     >
@@ -3534,7 +3901,7 @@ export function NewNoteModal({
                       }}
                       className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
                         isDark
-                          ? 'hover:bg-[#1b232a] text-[#fbfaf7]'
+                          ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]'
                           : 'hover:bg-[#ede4d8] text-neutral-800'
                       }`}
                     >
@@ -3557,7 +3924,7 @@ export function NewNoteModal({
                       }}
                       className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
                         isDark
-                          ? 'hover:bg-[#1b232a] text-[#fbfaf7]'
+                          ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]'
                           : 'hover:bg-[#ede4d8] text-neutral-800'
                       }`}
                     >
@@ -3580,7 +3947,7 @@ export function NewNoteModal({
                       }}
                       className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
                         isDark
-                          ? 'hover:bg-[#1b232a] text-[#fbfaf7]'
+                          ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]'
                           : 'hover:bg-[#ede4d8] text-neutral-800'
                       }`}
                     >
@@ -3604,7 +3971,7 @@ export function NewNoteModal({
                       }}
                       className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-colors ${
                         isDark
-                          ? 'hover:bg-[#1b232a] text-[#fbfaf7]'
+                          ? 'hover:bg-[#1a1a1a] text-[#fbfaf7]'
                           : 'hover:bg-[#ede4d8] text-neutral-800'
                       }`}
                     >
@@ -3632,7 +3999,7 @@ export function NewNoteModal({
                   : 'w-auto'
               } ${
                 isDark
-                  ? 'bg-[#151c22]/95 border-[rgba(56,163,194,0.25)] text-[#fbfaf7] shadow-black/40'
+                  ? 'bg-[#111111]/95 border-white/12 text-[#fbfaf7] shadow-black/40'
                   : 'bg-[#fcf8f2]/95 border-[#ede4d8] text-[#1a5d74] shadow-neutral-200/80'
               }`}
             >
@@ -3658,17 +4025,17 @@ export function NewNoteModal({
                   entryType === 'todo'
                     ? newTodoInput.trim()
                       ? isDark
-                        ? 'bg-[#38a3c2] text-[#091216] shadow-xs hover:bg-[#38a3c2]/90'
+                        ? 'bg-[#38a3c2] text-black shadow-xs hover:bg-[#38a3c2]/90'
                         : 'bg-[#1a5d74] text-white shadow-xs hover:bg-[#154a5c]'
                       : isDark
-                      ? 'bg-[#1b232a] hover:bg-[#202932] text-[#38a3c2]'
+                      ? 'bg-[#1a1a1a] hover:bg-[#222222] text-[#38a3c2]'
                       : 'bg-[#faf6f0] hover:bg-[#ede4d8] text-[#1a5d74]'
                     : isPlusMenuOpen
                     ? isDark
-                      ? 'bg-[#38a3c2] text-[#091216] rotate-45'
+                      ? 'bg-[#38a3c2] text-black rotate-45'
                       : 'bg-[#1a5d74] text-white rotate-45'
                     : isDark
-                    ? 'bg-[#1b232a] hover:bg-[#202932] text-[#38a3c2]'
+                    ? 'bg-[#1a1a1a] hover:bg-[#222222] text-[#38a3c2]'
                     : 'bg-[#faf6f0] hover:bg-[#ede4d8] text-[#1a5d74]'
                 }`}
                 aria-label={entryType === 'todo' ? "Add task" : "Add options menu"}
@@ -3708,7 +4075,7 @@ export function NewNoteModal({
                   /* Subtle vertical divider for other types */
                   <div
                     className={`w-[1px] h-4 rounded-full ${
-                      isDark ? 'bg-[rgba(56,163,194,0.22)]' : 'bg-[#ede4d8]'
+                      isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                     }`}
                   />
                 )}
@@ -3722,7 +4089,7 @@ export function NewNoteModal({
                     isListeningSpeech
                       ? 'bg-emerald-500 text-white animate-pulse shadow-md shadow-emerald-500/40 ring-2 ring-emerald-400/40'
                       : isDark
-                      ? 'bg-[#1b232a] hover:bg-[#202932] text-[#38a3c2]'
+                      ? 'bg-[#1a1a1a] hover:bg-[#222222] text-[#38a3c2]'
                       : 'bg-[#faf6f0] hover:bg-[#ede4d8] text-[#1a5d74]'
                   }`}
                   aria-label="Speech to text"
@@ -3740,6 +4107,7 @@ export function NewNoteModal({
                 </button>
               </motion.div>
             </div>
+            )}
           </motion.div>
         </div>
       )}

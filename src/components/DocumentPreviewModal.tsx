@@ -74,14 +74,14 @@ export function DocumentPreviewModal({
           onClick={(e) => e.stopPropagation()}
           className={`relative w-full max-w-4xl h-[90vh] sm:h-[86vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden cursor-default transition-colors border ${
             isDark
-              ? 'bg-[#12181d] border-[rgba(56,163,194,0.22)] text-[#fbfaf7] shadow-black/80'
+              ? 'bg-[#0a0a0a] border-white/10 text-[#fbfaf7] shadow-black/80'
               : 'bg-[#fcf8f2] border-[#ede4d8] text-neutral-900 shadow-neutral-300/60'
           }`}
         >
           {/* Header */}
           <div
             className={`px-4 sm:px-6 py-3.5 flex items-center justify-between shrink-0 border-b ${
-              isDark ? 'border-[rgba(56,163,194,0.18)] bg-[#151c22]' : 'border-[#ede4d8] bg-[#faf6f0]'
+              isDark ? 'border-white/10 bg-[#111111]' : 'border-[#ede4d8] bg-[#faf6f0]'
             }`}
           >
             {/* Left: Document Info */}
@@ -118,7 +118,7 @@ export function DocumentPreviewModal({
                 onClick={() => triggerHaptic('selection')}
                 className={`h-8 px-3 sm:px-3.5 rounded-full flex items-center gap-1.5 font-medium text-xs transition-all active:scale-95 shadow-xs ${
                   isDark
-                    ? 'bg-[#38a3c2] hover:bg-[#38a3c2]/90 text-[#091216] font-semibold shadow-cyan-950/30'
+                    ? 'bg-[#38a3c2] hover:bg-[#38a3c2]/90 text-black font-semibold shadow-cyan-950/30'
                     : 'bg-[#1a5d74] hover:bg-[#154a5c] text-white shadow-teal-900/20'
                 }`}
                 title="Download document"
@@ -133,7 +133,7 @@ export function DocumentPreviewModal({
                 onClick={handleOpenInNewTab}
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-all active:scale-95 ${
                   isDark
-                    ? 'bg-[#1b232a] hover:bg-[#202932] text-[#c3ccd4] hover:text-white'
+                    ? 'bg-[#1a1a1a] hover:bg-[#222222] text-[#c3ccd4] hover:text-white'
                     : 'bg-white hover:bg-[#ede4d8] text-neutral-700 hover:text-neutral-900 border border-[#ede4d8]'
                 }`}
                 title="Open in new tab"
@@ -151,7 +151,7 @@ export function DocumentPreviewModal({
                 }}
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-all active:scale-95 ${
                   isDark
-                    ? 'bg-[#1b232a] hover:bg-[#202932] text-[#c3ccd4] hover:text-white'
+                    ? 'bg-[#1a1a1a] hover:bg-[#222222] text-[#c3ccd4] hover:text-white'
                     : 'bg-white hover:bg-[#ede4d8] text-neutral-700 hover:text-neutral-900 border border-[#ede4d8]'
                 }`}
                 title="Close (Esc)"

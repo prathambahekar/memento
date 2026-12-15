@@ -55,14 +55,14 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                 : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
             }
             className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl flex flex-col max-h-[85vh] md:max-h-[80vh] overflow-hidden transition-colors ${
-              isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
+              isDark ? 'bg-[#0a0a0a] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
             }`}
           >
             {/* Top drag handle (mobile only) */}
             <div className="flex justify-center pb-2 md:hidden">
               <div
                 className={`w-9 h-1 rounded-full ${
-                  isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -91,7 +91,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                     <span
                       className={`text-[11px] font-mono px-2 py-0.5 rounded-full ${
                         isDark
-                          ? 'bg-[#1b232a] text-[#38a3c2]'
+                          ? 'bg-[#1a1a1a] text-[#38a3c2]'
                           : 'bg-[#f4bebb]/30 text-[#1a5d74]'
                       }`}
                     >
@@ -100,7 +100,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                   </div>
                   <p
                     className={`text-xs mt-0.5 ${
-                      isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                      isDark ? 'text-neutral-400' : 'text-neutral-500'
                     }`}
                   >
                     Past daily lists and archived todo collections
@@ -117,7 +117,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                 }}
                 className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                   isDark
-                    ? 'bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7] border border-[rgba(56,163,194,0.18)]'
+                    ? 'bg-[#111111] text-neutral-400 hover:text-[#fbfaf7] border border-white/10'
                     : 'bg-[#fcf8f2] text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8]'
                 }`}
                 aria-label="Close archive drawer"
@@ -142,7 +142,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                     <div
                       className={`w-14 h-14 rounded-full flex items-center justify-center mb-3.5 transition-colors shadow-xs ${
                         isDark
-                          ? 'bg-[#151c22] text-[#38a3c2] border border-[rgba(56,163,194,0.2)]'
+                          ? 'bg-[#111111] text-[#38a3c2] border border-white/10'
                           : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                       }`}
                     >
@@ -159,7 +159,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
 
                     <p
                       className={`text-xs mt-1.5 leading-relaxed max-w-[250px] ${
-                        isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'
+                        isDark ? 'text-neutral-400' : 'text-neutral-400'
                       }`}
                     >
                       Archived todo lists and past daily items will be preserved here safely.
@@ -181,7 +181,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                       }}
                       className={`group w-full p-3.5 sm:p-4 rounded-[22px] cursor-pointer transition-all active:scale-[0.99] flex items-center justify-between gap-3 border shadow-xs select-none ${
                         isDark
-                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.32)] text-[#fbfaf7]'
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 hover:border-white/20 text-[#fbfaf7]'
                           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30 text-neutral-900'
                       }`}
                     >
@@ -193,7 +193,7 @@ export const ArchiveDrawer: React.FC<ArchiveDrawerProps> = ({
                                 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
                                 : 'bg-emerald-50 text-emerald-600 border border-emerald-200/70'
                               : isDark
-                              ? 'bg-[#1b232a] text-[#38a3c2] border border-[rgba(56,163,194,0.22)]'
+                              ? 'bg-[#1a1a1a] text-[#38a3c2] border border-white/10'
                               : 'bg-[#faf6f0] text-neutral-600 border border-[#ede4d8]'
                           }`}
                         >

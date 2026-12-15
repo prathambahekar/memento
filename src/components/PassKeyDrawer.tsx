@@ -622,14 +622,14 @@ export function PassKeyDrawer({
                   : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
               }
               className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-[28px] md:rounded-[28px] pt-3 md:pt-6 pb-7 px-5 md:px-7 shadow-2xl flex flex-col max-h-[90vh] md:max-h-[82vh] overflow-hidden transition-colors border-t ${
-                isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)]' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
+                isDark ? 'bg-[#0a0a0a] text-[#fcf8f2] border-white/10' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
               }`}
             >
               {/* Top drag pill (mobile only) */}
               <div className="flex justify-center pb-2 md:hidden">
                 <div
                   className={`w-9 h-1 rounded-full ${
-                    isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
+                    isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                   }`}
                 />
               </div>
@@ -693,7 +693,7 @@ export function PassKeyDrawer({
                         }}
                         className={`w-8 h-8 rounded-full hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                           isDark
-                            ? 'bg-[#151c22] text-[#c3ccd4] hover:text-white border border-[rgba(44,140,168,0.22)]'
+                            ? 'bg-[#111111] text-[#c3ccd4] hover:text-white border border-white/10'
                             : 'bg-[#faf6f0] text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8]'
                         }`}
                         title="Cancel"
@@ -748,7 +748,7 @@ export function PassKeyDrawer({
                           }}
                           className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-all ${
                             isDark
-                              ? 'bg-[#151c22] text-[#7dd0e4] hover:text-white border border-[rgba(44,140,168,0.22)]'
+                              ? 'bg-[#111111] text-[#7dd0e4] hover:text-white border border-white/10'
                               : 'bg-[#faf6f0] hover:bg-white text-[#1a5d74] border border-[#ede4d8] shadow-2xs'
                           }`}
                           title="Add detail"
@@ -819,10 +819,10 @@ export function PassKeyDrawer({
                             className={`p-3.5 rounded-2xl transition-colors cursor-pointer border ${
                               showFieldPresetsPopup
                                 ? isDark
-                                  ? 'bg-[#1b232a] border-[rgba(44,140,168,0.35)]'
+                                  ? 'bg-[#1a1a1a] border-white/15'
                                   : 'bg-[#faf6f0] border-[#ede4d8]'
                                 : isDark
-                                ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(44,140,168,0.22)]'
+                                ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10'
                                 : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] shadow-xs'
                             }`}
                           >

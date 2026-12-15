@@ -1,0 +1,24 @@
+[package]
+name = "memento-core"
+version = "0.1.0"
+edition = "2021"
+description = "Rust WebAssembly core for Memento: Argon2id + AES-256-GCM vault encryption, fuzzy search indexing, and gzip backup compression."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+argon2 = "0.5"
+aes-gcm = "0.10"
+flate2 = "1.0"
+base64 = "0.22"
+getrandom = { version = "0.2", features = ["js"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

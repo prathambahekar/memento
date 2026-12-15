@@ -84,7 +84,7 @@ export function TopBar({
   return (
     <header
       className={`shrink-0 z-30 w-full transition-colors duration-200 ${
-        isDark ? 'bg-[#0e1317]' : 'bg-[#fcf8f2]'
+        isDark ? 'bg-black' : 'bg-[#fcf8f2]'
       }`}
     >
       {/* Top Row: Brand / Section Title, Desktop Search Bar, Search Button */}
@@ -117,7 +117,7 @@ export function TopBar({
           <div
             className={`flex items-center gap-2.5 px-4 h-10 lg:h-11 rounded-full w-full transition-all duration-200 group border shadow-xs ${
               isDark
-                ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(44,140,168,0.25)] focus-within:border-[#1a5d74] focus-within:bg-[#151c22] focus-within:ring-2 focus-within:ring-[#1a5d74]/25'
+                ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 focus-within:border-[#1a5d74] focus-within:bg-[#111111] focus-within:ring-2 focus-within:ring-[#1a5d74]/25'
                 : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] focus-within:border-[#1a5d74] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#1a5d74]/15'
             }`}
           >
@@ -171,7 +171,7 @@ export function TopBar({
             aria-label="Open search menu"
             className={`md:hidden w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition-all ${
               isDark
-                ? 'text-[#7dd0e4] hover:text-[#fcf8f2] bg-[#151c22] hover:bg-[#1b232a] border border-[rgba(44,140,168,0.25)]'
+                ? 'text-[#7dd0e4] hover:text-[#fcf8f2] bg-[#111111] hover:bg-[#1a1a1a] border border-white/10'
                 : 'text-[#1a5d74] hover:text-[#124353] bg-white hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
             }`}
           >
@@ -180,13 +180,13 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Attached Filter Chips Bar (Directly below brand title with no transparent gap) */}
+      {/* Compact Filter Chips Bar (fits all 5 tabs on mobile without horizontal scrolling) */}
       {showChips && (
         <div
           id="home-chips-bar"
-          className="w-full overflow-x-auto no-scrollbar scroll-smooth overscroll-x-contain pb-2.5 pt-0"
+          className="w-full px-4 sm:px-5 md:px-8 pb-2.5 pt-0"
         >
-          <div className="flex items-center gap-1.5 sm:gap-2 px-5 md:px-8 py-0.5 w-max min-w-full">
+          <div className="grid grid-cols-5 gap-1 md:flex md:items-center md:gap-2 py-0.5">
             {CHIPS.map((chip) => {
               const ChipIcon = chip.icon;
               const isActive = activeChip === chip.id;
@@ -197,18 +197,18 @@ export function TopBar({
                   id={`home-chip-${chip.id}`}
                   type="button"
                   onClick={() => handleChipClick(chip.id)}
-                  className={`h-8 sm:h-8.5 px-3 sm:px-3.5 rounded-full inline-flex items-center gap-1.5 shrink-0 text-xs sm:text-[13px] font-medium tracking-tight active:scale-95 transition-all duration-150 cursor-pointer select-none ${
+                  className={`h-8 md:h-8.5 px-1 sm:px-2.5 md:px-3.5 rounded-full inline-flex items-center justify-center gap-1 md:gap-1.5 text-[11.5px] md:text-[13px] font-medium tracking-tight active:scale-95 transition-all duration-150 cursor-pointer select-none min-w-0 ${
                     isActive
                       ? isDark
                         ? 'bg-[#1a5d74] text-[#fcf8f2] font-semibold border border-[#2d85a0]/50 shadow-sm'
                         : 'bg-[#1a5d74] text-white font-semibold shadow-xs'
                       : isDark
-                      ? 'bg-[#151c22] hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] border border-[rgba(44,140,168,0.22)]'
+                      ? 'bg-[#111111] hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fcf8f2] border border-white/10'
                       : 'bg-white hover:bg-[#faf6f0] text-neutral-700 hover:text-[#1a5d74] border border-[#ede4d8] shadow-2xs'
                   }`}
                 >
                   <ChipIcon
-                    className={`w-3.5 h-3.5 stroke-[2] shrink-0 transition-colors ${
+                    className={`w-3 h-3 md:w-3.5 md:h-3.5 stroke-[2] shrink-0 transition-colors ${
                       isActive
                         ? isDark
                           ? 'text-[#fcf8f2]'
@@ -218,16 +218,10 @@ export function TopBar({
                         : 'text-[#1a5d74]'
                     }`}
                   />
-                  <span className="whitespace-nowrap">{chip.label}</span>
+                  <span className="whitespace-nowrap truncate">{chip.label}</span>
                   <span
-                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none transition-colors ${
-                      isActive
-                        ? isDark
-                          ? 'bg-[#f4bebb]/25 text-[#f4bebb]'
-                          : 'bg-white/20 text-white'
-                        : isDark
-                        ? 'bg-[rgba(44,140,168,0.22)] text-[#f4bebb]'
-                        : 'bg-[#f4bebb]/40 text-[#1a5d74] font-bold'
+                    className={`hidden md:inline text-[11px] font-medium tabular-nums leading-none ${
+                      isActive ? 'opacity-80' : 'opacity-50'
                     }`}
                   >
                     {count}

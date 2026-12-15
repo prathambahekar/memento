@@ -115,7 +115,7 @@ export function CardContextMenu({
             style={{ top: `${posY}px`, left: `${posX}px` }}
             className={`absolute w-[204px] rounded-2xl p-1.5 shadow-2xl border transition-colors ${
               isDark
-                ? 'bg-[#151c22] border-[rgba(56,163,194,0.22)] text-[#fbfaf7] shadow-[0_16px_40px_rgba(0,0,0,0.8)]'
+                ? 'bg-[#111111] border-white/10 text-[#fbfaf7] shadow-[0_16px_40px_rgba(0,0,0,0.8)]'
                 : 'bg-white border-[#ede4d8] text-neutral-800 shadow-[0_12px_36px_rgba(26,93,116,0.12)]'
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -123,7 +123,7 @@ export function CardContextMenu({
           >
             {/* Note Title Preview Header */}
             <div className="px-2.5 pt-1.5 pb-1">
-              <p className={`text-[11px] font-medium truncate ${isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'}`}>
+              <p className={`text-[11px] font-medium truncate ${isDark ? 'text-neutral-400' : 'text-neutral-400'}`}>
                 {note.title || 'Untitled Note'}
               </p>
             </div>
@@ -136,7 +136,7 @@ export function CardContextMenu({
                 onClick={() => handleAction(() => onEdit(note))}
                 className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                   isDark
-                    ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                    ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#242424]'
                     : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
                 }`}
               >
@@ -152,11 +152,11 @@ export function CardContextMenu({
                   onClick={() => handleAction(() => onDuplicate(note))}
                   className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                      ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#242424]'
                       : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
                   }`}
                 >
-                  <Copy className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'}`} />
+                  <Copy className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-neutral-400' : 'text-neutral-400'}`} />
                   <span>Duplicate</span>
                 </button>
               )}
@@ -169,11 +169,11 @@ export function CardContextMenu({
                   onClick={() => handleAction(() => onExportMarkdown(note))}
                   className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                      ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#242424]'
                       : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
                   }`}
                 >
-                  <Download className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-[#7b8e9c]' : 'text-neutral-400'}`} />
+                  <Download className={`w-3.5 h-3.5 stroke-[2] ${isDark ? 'text-neutral-400' : 'text-neutral-400'}`} />
                   <span>Export Markdown</span>
                 </button>
               )}
@@ -185,7 +185,7 @@ export function CardContextMenu({
                 onClick={() => handleAction(() => onToggleFavorite(note.id))}
                 className={`w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                   isDark
-                    ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#222d36]'
+                    ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fbfaf7] active:bg-[#242424]'
                     : 'hover:bg-[#faf6f0] text-neutral-800 hover:text-[#1a5d74]'
                 }`}
               >
@@ -194,7 +194,7 @@ export function CardContextMenu({
                     note.isFavorite
                       ? 'text-amber-500 fill-amber-500'
                       : isDark
-                      ? 'text-[#7b8e9c]'
+                      ? 'text-neutral-400'
                       : 'text-neutral-400'
                   }`}
                 />

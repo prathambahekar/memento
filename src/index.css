@@ -103,31 +103,31 @@
 [data-color-scheme="dark"],
 [data-theme="dark"],
 .dark {
-  --bg: #0e1317;
-  --drawer-bg: #12181d;
-  --surface: #151c22;
-  --surface2: #1b232a;
-  --surface3: #222d36;
-  --card-surface: #141a20;
-  --card-border: rgba(44, 140, 168, 0.22);
-  --card-hover: #192128;
-  --border: rgba(44, 140, 168, 0.22);
-  --border2: rgba(44, 140, 168, 0.32);
+  --bg: #000000;
+  --drawer-bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #1a1a1a;
+  --surface3: #242424;
+  --card-surface: #111111;
+  --card-border: rgba(255, 255, 255, 0.10);
+  --card-hover: #181818;
+  --border: rgba(255, 255, 255, 0.10);
+  --border2: rgba(255, 255, 255, 0.16);
   --text: #fcf8f2;
-  --text-2: #c3ccd4;
-  --text-3: #7b8e9c;
+  --text-2: #c8c8c8;
+  --text-3: #8a8a8a;
   --accent: #1a5d74;
   --accent-soft: rgba(26, 93, 116, 0.22);
   --accent-dark: #124353;
   --accent-contrast: #fcf8f2;
   --accent-gradient: linear-gradient(135deg, #2b849f 0%, #1a5d74 50%, #124353 100%);
-  --accent-gradient-soft: linear-gradient(135deg, rgba(26, 93, 116, 0.22) 0%, rgba(14, 19, 23, 0) 100%);
-  --accent-surface-gradient: linear-gradient(135deg, rgba(26, 93, 116, 0.16) 0%, rgba(20, 28, 34, 0.95) 100%);
-  --accent-border-soft: rgba(44, 140, 168, 0.32);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(26, 93, 116, 0.22) 0%, rgba(0, 0, 0, 0) 100%);
+  --accent-surface-gradient: linear-gradient(135deg, rgba(26, 93, 116, 0.14) 0%, rgba(17, 17, 17, 0.95) 100%);
+  --accent-border-soft: rgba(255, 255, 255, 0.14);
 
   /* Signature Palette Dark: Adjusted Linen, Petrol & Pale Pink */
   --linen: #fcf8f2;
-  --linen-dark: #192128;
+  --linen-dark: #141414;
   --petrol: #1a5d74;
   --petrol-light: #2c8ca8;
   --petrol-soft: rgba(26, 93, 116, 0.22);
@@ -141,19 +141,19 @@
   --credit-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
   --credit-bg: rgba(52, 211, 153, 0.12);
   --credit-border: rgba(52, 211, 153, 0.28);
-  --credit-surface-gradient: linear-gradient(135deg, rgba(52,211,153,0.14) 0%, rgba(20,28,34,0.95) 100%);
+  --credit-surface-gradient: linear-gradient(135deg, rgba(52,211,153,0.14) 0%, rgba(17,17,17,0.95) 100%);
   --debit: #f87171;
   --debit-gradient: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
   --debit-bg: rgba(248, 113, 113, 0.12);
   --debit-border: rgba(248, 113, 113, 0.28);
-  --debit-surface-gradient: linear-gradient(135deg, rgba(248,113,113,0.14) 0%, rgba(20,28,34,0.95) 100%);
+  --debit-surface-gradient: linear-gradient(135deg, rgba(248,113,113,0.14) 0%, rgba(17,17,17,0.95) 100%);
   --amber: #fbbf24;
   --amber-bg: rgba(251, 191, 36, 0.12);
   --amber-border: rgba(251, 191, 36, 0.28);
-  --amber-surface-gradient: linear-gradient(135deg, rgba(251,191,36,0.14) 0%, rgba(20,28,34,0.95) 100%);
+  --amber-surface-gradient: linear-gradient(135deg, rgba(251,191,36,0.14) 0%, rgba(17,17,17,0.95) 100%);
   --info: #38a3c2;
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.75);
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.9);
 }
 
 [data-color-scheme="light"],

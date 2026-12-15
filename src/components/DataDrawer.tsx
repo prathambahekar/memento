@@ -11,9 +11,11 @@ import {
   Check,
   AlertTriangle,
   HardDrive,
+  FileArchive,
 } from 'lucide-react';
 import { ThemeMode, NoteItem } from '../types';
 import { useIsDesktop } from '../hooks/useIsDesktop';
+import { compressBackupInWorker, decompressBackupInWorker } from '../lib/workerEngine';
 
 interface DataDrawerProps {
   isOpen: boolean;
@@ -63,6 +65,30 @@ export function DataDrawer({
     showToast(`Saved ${notes.length} notes to Downloads`);
   };
 
+  const handleExportCompressed = async () => {
+    try {
+      const jsonString = JSON.stringify(notes);
+      const rawBytes = new TextEncoder().encode(jsonString).byteLength;
+      const compressed = await compressBackupInWorker(jsonString);
+      const blob = new Blob([compressed as BlobPart], { type: 'application/gzip' });
+      const url = URL.createObjectURL(blob);
+      const fileName = `memento-backup-${new Date().toISOString().slice(0, 10)}.memento.gz`;
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.href = url;
+      downloadAnchor.download = fileName;
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      document.body.removeChild(downloadAnchor);
+      URL.revokeObjectURL(url);
+
+      const rawKb = Math.max(1, Math.round(rawBytes / 1024));
+      const gzKb = Math.max(1, Math.round(compressed.byteLength / 1024));
+      showToast(`Saved compressed backup (${rawKb} KB → ${gzKb} KB)`);
+    } catch {
+      handleExportToStorage();
+    }
+  };
+
   const handleShareToApps = async () => {
     const jsonString = JSON.stringify(notes, null, 2);
     const fileName = `memento-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -110,9 +136,11 @@ export function DataDrawer({
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
-        const text = event.target?.result as string;
+        const buffer = event.target?.result as ArrayBuffer;
+        const bytes = new Uint8Array(buffer);
+        const text = await decompressBackupInWorker(bytes);
         const parsed = JSON.parse(text);
         let items: NoteItem[] = [];
 
@@ -133,10 +161,10 @@ export function DataDrawer({
         showToast(`Restored ${items.length} notes from backup`);
         onClose();
       } catch {
-        showToast('Invalid backup file. Please choose a valid JSON file.');
+        showToast('Invalid backup file. Choose a valid .json or .gz backup.');
       }
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
 
     // Reset input value so same file can be re-selected if needed
     e.target.value = '';
@@ -174,7 +202,7 @@ export function DataDrawer({
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              accept=".json,application/json"
+              accept=".json,.gz,application/json,application/gzip"
               className="hidden"
             />
 
@@ -189,14 +217,14 @@ export function DataDrawer({
                   : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
               }
               className={`relative w-full max-w-md md:max-w-lg mx-auto rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-6 px-5 md:px-7 shadow-2xl transition-colors duration-200 ${
-                isDark ? 'bg-[#12181d] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
+                isDark ? 'bg-[#0a0a0a] text-[#fbfaf7]' : 'bg-[#ffffff] text-neutral-900'
               }`}
             >
               {/* Top drag handle indicator (mobile only) */}
               <div className="flex justify-center pb-3 md:hidden">
                 <div
                   className={`w-12 h-1 rounded-full ${
-                    isDark ? 'bg-[rgba(56,163,194,0.25)]' : 'bg-[#ede4d8]'
+                    isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                   }`}
                 />
               </div>
@@ -211,7 +239,7 @@ export function DataDrawer({
                       <div
                         className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                           isDark
-                            ? 'bg-[#151c22] text-[#38a3c2] border border-[rgba(56,163,194,0.2)]'
+                            ? 'bg-[#111111] text-[#38a3c2] border border-white/10'
                             : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                         }`}
                       >
@@ -223,7 +251,7 @@ export function DataDrawer({
                         </h3>
                         <p
                           className={`text-xs ${
-                            isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                            isDark ? 'text-neutral-400' : 'text-neutral-500'
                           }`}
                         >
                           Export, import, or manage local storage
@@ -239,7 +267,7 @@ export function DataDrawer({
                       aria-label="Close data menu"
                       className={`w-9 h-9 rounded-xl border hidden sm:flex items-center justify-center active:scale-95 transition-all ${
                         isDark
-                          ? 'border-[rgba(56,163,194,0.18)] bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7]'
+                          ? 'border-white/10 bg-[#111111] text-neutral-400 hover:text-[#fbfaf7]'
                           : 'border-[#ede4d8] bg-[#fcf8f2] text-neutral-500 hover:text-[#1a5d74]'
                       }`}
                     >
@@ -256,7 +284,7 @@ export function DataDrawer({
                       onClick={() => setCurrentView('export')}
                       className={`p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center transition-all active:scale-[0.98] border shadow-xs ${
                         isDark
-                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#c3ccd4] hover:text-[#fbfaf7]'
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#c3ccd4] hover:text-[#fbfaf7]'
                           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-800 hover:text-[#1a5d74]'
                       }`}
                     >
@@ -266,7 +294,7 @@ export function DataDrawer({
                       </span>
                       <span
                         className={`text-[11px] mt-0.5 leading-snug ${
-                          isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                          isDark ? 'text-neutral-400' : 'text-neutral-500'
                         }`}
                       >
                         Save or share backup
@@ -280,7 +308,7 @@ export function DataDrawer({
                       onClick={handleTriggerImport}
                       className={`p-4 sm:p-5 rounded-2xl flex flex-col items-center justify-center text-center transition-all active:scale-[0.98] border shadow-xs ${
                         isDark
-                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#c3ccd4] hover:text-[#fbfaf7]'
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#c3ccd4] hover:text-[#fbfaf7]'
                           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-800 hover:text-[#1a5d74]'
                       }`}
                     >
@@ -290,7 +318,7 @@ export function DataDrawer({
                       </span>
                       <span
                         className={`text-[11px] mt-0.5 leading-snug ${
-                          isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                          isDark ? 'text-neutral-400' : 'text-neutral-500'
                         }`}
                       >
                         Restore from backup
@@ -328,7 +356,7 @@ export function DataDrawer({
                       <div
                         className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
                           isDark
-                            ? 'bg-[#151c22] text-[#38a3c2] border border-[rgba(56,163,194,0.2)]'
+                            ? 'bg-[#111111] text-[#38a3c2] border border-white/10'
                             : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                         }`}
                       >
@@ -340,7 +368,7 @@ export function DataDrawer({
                         </h3>
                         <p
                           className={`text-xs ${
-                            isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                            isDark ? 'text-neutral-400' : 'text-neutral-500'
                           }`}
                         >
                           Save or share your backup file
@@ -356,7 +384,7 @@ export function DataDrawer({
                       aria-label="Back to data menu"
                       className={`w-9 h-9 rounded-xl border flex items-center justify-center active:scale-95 transition-all ${
                         isDark
-                          ? 'border-[rgba(56,163,194,0.18)] bg-[#151c22] text-[#7b8e9c] hover:text-[#fbfaf7]'
+                          ? 'border-white/10 bg-[#111111] text-neutral-400 hover:text-[#fbfaf7]'
                           : 'border-[#ede4d8] bg-[#fcf8f2] text-neutral-500 hover:text-[#1a5d74]'
                       }`}
                     >
@@ -373,7 +401,7 @@ export function DataDrawer({
                       onClick={handleExportToStorage}
                       className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left border shadow-xs ${
                         isDark
-                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#fbfaf7]'
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#fbfaf7]'
                           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                       }`}
                     >
@@ -381,7 +409,7 @@ export function DataDrawer({
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                             isDark
-                              ? 'bg-[#1b232a] text-[#38a3c2] border border-[rgba(56,163,194,0.22)]'
+                              ? 'bg-[#1a1a1a] text-[#38a3c2] border border-white/10'
                               : 'bg-[#fcf8f2] text-[#1a5d74] border border-[#ede4d8]'
                           }`}
                         >
@@ -393,7 +421,7 @@ export function DataDrawer({
                           </div>
                           <div
                             className={`text-xs ${
-                              isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                              isDark ? 'text-neutral-400' : 'text-neutral-500'
                             }`}
                           >
                             Save file directly to Downloads folder
@@ -403,14 +431,51 @@ export function DataDrawer({
                       <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
                     </button>
 
-                    {/* Option 2: Share to Apps */}
+                    {/* Option 2: Compressed Backup (.gz) */}
+                    <button
+                      id="export-compressed-btn"
+                      type="button"
+                      onClick={handleExportCompressed}
+                      className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left border shadow-xs ${
+                        isDark
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#fbfaf7]'
+                          : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            isDark
+                              ? 'bg-[#1a1a1a] text-purple-300 border border-white/10'
+                              : 'bg-purple-50 text-purple-700 border border-purple-200'
+                          }`}
+                        >
+                          <FileArchive className="w-5 h-5 stroke-[2]" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold tracking-tight">
+                            Export Compressed (.gz)
+                          </div>
+                          <div
+                            className={`text-xs ${
+                              isDark ? 'text-neutral-400' : 'text-neutral-500'
+                            }`}
+                          >
+                            Fast gzip-compressed archive via worker
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+                    </button>
+
+                    {/* Option 3: Share to Apps */}
                     <button
                       id="export-share-to-apps-btn"
                       type="button"
                       onClick={handleShareToApps}
                       className={`w-full p-3.5 sm:p-4 rounded-2xl flex items-center justify-between transition-all active:scale-[0.99] text-left border shadow-xs ${
                         isDark
-                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] text-[#fbfaf7]'
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#fbfaf7]'
                           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-900'
                       }`}
                     >
@@ -424,7 +489,7 @@ export function DataDrawer({
                           </div>
                           <div
                             className={`text-xs ${
-                              isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                              isDark ? 'text-neutral-400' : 'text-neutral-500'
                             }`}
                           >
                             Send via WhatsApp, Telegram, Drive, Email
@@ -450,7 +515,7 @@ export function DataDrawer({
                       </h4>
                       <p
                         className={`text-xs ${
-                          isDark ? 'text-[#7b8e9c]' : 'text-neutral-500'
+                          isDark ? 'text-neutral-400' : 'text-neutral-500'
                         }`}
                       >
                         This will permanently delete all {notes.length} note
@@ -465,7 +530,7 @@ export function DataDrawer({
                       onClick={() => setCurrentView('main')}
                       className={`flex-1 py-3 rounded-2xl text-xs font-semibold active:scale-95 transition-all border ${
                         isDark
-                          ? 'bg-[#151c22] text-[#c3ccd4] border-[rgba(56,163,194,0.18)] hover:bg-[#1b232a]'
+                          ? 'bg-[#111111] text-[#c3ccd4] border-white/10 hover:bg-[#1a1a1a]'
                           : 'bg-[#fcf8f2] text-neutral-700 border-[#ede4d8] hover:bg-[#faf6f0]'
                       }`}
                     >

@@ -19,6 +19,7 @@ import {
   Mail,
   CreditCard,
   Lock,
+  Unlock,
   Server,
 } from 'lucide-react';
 import { ThemeMode, NoteItem } from '../types';
@@ -31,6 +32,11 @@ import {
   SafeBadge,
 } from '../lib/safeBadges';
 import { PassKeyDrawer } from './PassKeyDrawer';
+import {
+  encryptSafeNote,
+  decryptSafeNote,
+  isSafeNoteRecord,
+} from '../lib/workerEngine';
 
 export { DEFAULT_PERSONAL_INFO_ID, isPersonalInfoNote, getSafeNoteBadge };
 export type { SafeBadge };
@@ -42,6 +48,7 @@ interface SafePageProps {
   onSelectNote?: (note: NoteItem) => void;
   onOpenNewSafeNote?: () => void;
   onUpdateNote: (updatedNote: NoteItem) => void;
+  onBulkUpdateNotes?: (updater: (prev: NoteItem[]) => NoteItem[]) => void;
   onDeleteNote: (noteId: string) => void;
   onToggleFavorite?: (noteId: string) => void;
   searchQuery?: string;
@@ -133,6 +140,7 @@ export function SafePage({
   onSelectNote,
   onOpenNewSafeNote,
   onUpdateNote,
+  onBulkUpdateNotes,
   onDeleteNote,
   onToggleFavorite,
   searchQuery = '',
@@ -143,6 +151,10 @@ export function SafePage({
   // State
   const [selectedCategory, setSelectedCategory] = useState<SafeCategory>('all');
   const [selectedPassKeyNote, setSelectedPassKeyNote] = useState<NoteItem | null>(null);
+  const [vaultModalMode, setVaultModalMode] = useState<'lock' | 'unlock' | null>(null);
+  const [vaultPassphrase, setVaultPassphrase] = useState('');
+  const [vaultError, setVaultError] = useState<string | null>(null);
+  const [isCryptoBusy, setIsCryptoBusy] = useState(false);
 
   // Active default Personal Info note (always available as the default card in Safe)
   const activePersonalInfoNote: NoteItem = useMemo(() => {
@@ -175,6 +187,42 @@ export function SafePage({
 
     return [activePersonalInfoNote, ...customSafeNotes];
   }, [notes, activePersonalInfoNote]);
+
+  const isVaultLocked = useMemo(
+    () => notes.some((n) => isSafeNoteRecord(n) && !!n.isVaultEncrypted),
+    [notes]
+  );
+
+  const handleVaultSubmit = async () => {
+    const pass = vaultPassphrase.trim();
+    if (pass.length < 4) {
+      setVaultError('Passphrase must be at least 4 characters');
+      return;
+    }
+    setVaultError(null);
+    setIsCryptoBusy(true);
+    try {
+      if (vaultModalMode === 'lock') {
+        const updated = await Promise.all(
+          notes.map(async (n) => (isSafeNoteRecord(n) ? encryptSafeNote(n, pass) : n))
+        );
+        onBulkUpdateNotes?.(() => updated);
+        setSelectedPassKeyNote(null);
+      } else if (vaultModalMode === 'unlock') {
+        const updated = await Promise.all(
+          notes.map(async (n) => (n.isVaultEncrypted ? decryptSafeNote(n, pass) : n))
+        );
+        onBulkUpdateNotes?.(() => updated);
+      }
+      triggerHaptic('success');
+      setVaultModalMode(null);
+      setVaultPassphrase('');
+    } catch (err) {
+      setVaultError(err instanceof Error ? err.message : 'Vault operation failed');
+    } finally {
+      setIsCryptoBusy(false);
+    }
+  };
 
   // Keep selectedPassKeyNote in sync when notes update
   useEffect(() => {
@@ -301,13 +349,13 @@ export function SafePage({
   return (
     <div
       className={`flex-1 flex flex-col h-full min-h-0 w-full overflow-hidden transition-colors duration-200 select-none ${
-        isDark ? 'bg-[#0e1317] text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
+        isDark ? 'bg-black text-[#fbfaf7]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Top Header without splitting line */}
       <header
         className={`shrink-0 px-4 sm:px-6 md:px-8 pt-[max(calc(var(--safe-top,0px)+0.75rem),1.25rem)] md:pt-6 pb-2.5 flex items-center justify-between gap-3 transition-colors duration-200 ${
-          isDark ? 'bg-[#0e1317]' : 'bg-[#fcf8f2]'
+          isDark ? 'bg-black' : 'bg-[#fcf8f2]'
         }`}
       >
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
@@ -336,8 +384,39 @@ export function SafePage({
           </h1>
         </div>
 
-        {/* Header Right Action: Filter Button on left of Search Button */}
+        {/* Header Right Action: Vault Lock, Filter Button, Search Button */}
         <div className="flex items-center gap-2 shrink-0">
+          {onBulkUpdateNotes && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                setVaultError(null);
+                setVaultPassphrase('');
+                setVaultModalMode(isVaultLocked ? 'unlock' : 'lock');
+              }}
+              className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold transition-all active:scale-95 border ${
+                isVaultLocked
+                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
+                  : isDark
+                  ? 'bg-[#111111] text-neutral-300 hover:text-white border-white/10 hover:bg-[#1a1a1a]'
+                  : 'bg-white text-[#1a5d74] hover:bg-[#faf6f0] border-[#ede4d8]'
+              }`}
+              title={isVaultLocked ? 'Unlock encrypted Safe Vault' : 'Encrypt & lock Safe Vault'}
+            >
+              {isVaultLocked ? (
+                <>
+                  <Lock className="w-3.5 h-3.5 stroke-[2.2]" />
+                  <span>Unlock</span>
+                </>
+              ) : (
+                <>
+                  <Unlock className="w-3.5 h-3.5 stroke-[2]" />
+                  <span className="hidden sm:inline">Lock Vault</span>
+                </>
+              )}
+            </button>
+          )}
           {/* Attachment Filter Button & Popover */}
           <div className="relative" ref={filterMenuRef}>
             <button
@@ -349,10 +428,10 @@ export function SafePage({
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all active:scale-95 relative ${
                 activeAttachmentFilter !== 'all'
                   ? isDark
-                    ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2] border border-[rgba(56,163,194,0.35)] shadow-xs'
+                    ? 'bg-[rgba(56,163,194,0.18)] text-[#38a3c2] border border-white/15 shadow-xs'
                     : 'bg-[#f4bebb]/30 text-[#1a5d74] border border-[#f4bebb]/60 shadow-xs'
                   : isDark
-                  ? 'text-neutral-400 hover:text-[#38a3c2] hover:bg-[#151c22]'
+                  ? 'text-neutral-400 hover:text-[#38a3c2] hover:bg-[#141414]'
                   : 'text-neutral-600 hover:text-[#1a5d74] hover:bg-neutral-200/70'
               }`}
               aria-label="Filter attachments (photos, documents, voice notes)"
@@ -360,7 +439,7 @@ export function SafePage({
             >
               <Filter className="w-4 h-4 stroke-[2]" />
               {activeAttachmentFilter !== 'all' && (
-                <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#38a3c2] ring-2 ring-[#0e1317]" />
+                <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#38a3c2] ring-2 ring-black" />
               )}
             </button>
 
@@ -374,7 +453,7 @@ export function SafePage({
                   transition={{ duration: 0.15 }}
                   className={`absolute right-0 top-11 sm:top-12 w-60 rounded-2xl p-1.5 shadow-[0_16px_36px_rgba(0,0,0,0.5)] z-50 border backdrop-blur-2xl ${
                     isDark
-                      ? 'bg-[#151c22]/98 border-[rgba(56,163,194,0.25)] text-[#fbfaf7]'
+                      ? 'bg-[#111111]/98 border-white/12 text-[#fbfaf7]'
                       : 'bg-[#fcf8f2]/98 border-[#ede4d8] text-neutral-900 shadow-neutral-200/60'
                   }`}
                 >
@@ -482,10 +561,10 @@ export function SafePage({
                 className={`h-8 px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold shrink-0 transition-all active:scale-95 ${
                   isActive
                     ? isDark
-                      ? 'bg-[#38a3c2] text-[#091216] shadow-xs'
+                      ? 'bg-[#38a3c2] text-black shadow-xs'
                       : 'bg-[#1a5d74] text-white shadow-xs'
                     : isDark
-                    ? 'bg-[#151c22] text-[#c3ccd4] hover:text-[#38a3c2] hover:bg-[#1b232a] border border-[rgba(56,163,194,0.18)]'
+                    ? 'bg-[#111111] text-[#c3ccd4] hover:text-[#38a3c2] hover:bg-[#1a1a1a] border border-white/10'
                     : 'bg-white text-neutral-700 hover:text-[#1a5d74] hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
                 }`}
               >
@@ -493,7 +572,7 @@ export function SafePage({
                   className={`w-3.5 h-3.5 stroke-[2] ${
                     isActive
                       ? isDark
-                        ? 'text-[#091216]'
+                        ? 'text-black'
                         : 'text-white'
                       : isDark
                       ? 'text-[#38a3c2]'
@@ -505,7 +584,7 @@ export function SafePage({
                   className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none transition-colors ${
                     isActive
                       ? isDark
-                        ? 'bg-[#091216]/20 text-[#091216]'
+                        ? 'bg-black/20 text-black'
                         : 'bg-white/20 text-white'
                       : isDark
                       ? 'bg-[rgba(56,163,194,0.15)] text-[#f5c3c0]'
@@ -552,8 +631,43 @@ export function SafePage({
           </div>
         )}
 
-        {/* Card Grid */}
-        {filteredSafeNotes.length > 0 ? (
+        {/* Card Grid or Locked Vault State */}
+        {isVaultLocked ? (
+          <div className="flex flex-col items-center justify-center text-center py-16 px-4">
+            <div
+              className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 border ${
+                isDark
+                  ? 'bg-[#111111] text-amber-400 border-white/10'
+                  : 'bg-amber-50 text-amber-600 border-amber-200'
+              }`}
+            >
+              <Lock className="w-7 h-7 stroke-[1.8]" />
+            </div>
+            <h4 className={`text-base font-semibold mb-1.5 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+              Safe Vault is Encrypted
+            </h4>
+            <p className="text-xs text-neutral-400 max-w-xs leading-relaxed mb-5">
+              All vault credentials, personal IDs, and private attachments are sealed with AES-256-GCM encryption.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('medium');
+                setVaultError(null);
+                setVaultPassphrase('');
+                setVaultModalMode('unlock');
+              }}
+              className={`h-10 px-5 rounded-full inline-flex items-center gap-2 text-xs font-semibold active:scale-95 transition-all ${
+                isDark
+                  ? 'bg-[#38a3c2] text-black hover:bg-[#38a3c2]/90'
+                  : 'bg-[#1a5d74] text-white hover:bg-[#154b5e]'
+              }`}
+            >
+              <Unlock className="w-3.5 h-3.5 stroke-[2.2]" />
+              <span>Unlock Vault</span>
+            </button>
+          </div>
+        ) : filteredSafeNotes.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {filteredSafeNotes.map((note) => {
               const badge = getSafeNoteBadge(note);
@@ -573,7 +687,7 @@ export function SafePage({
                   }}
                   className={`group relative rounded-[20px] sm:rounded-[22px] px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between cursor-pointer transition-all duration-150 active:scale-[0.98] shadow-xs select-none border min-h-[54px] sm:min-h-[58px] ${
                     isDark
-                      ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(56,163,194,0.18)] hover:border-[rgba(56,163,194,0.35)]'
+                      ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 hover:border-white/20'
                       : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] hover:border-[#1a5d74]/30'
                   }`}
                 >
@@ -629,7 +743,7 @@ export function SafePage({
                   onOpenNewSafeNote();
                 }}
                 className={`h-9 px-4 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold active:scale-95 transition-all shadow-xs ${
-                  isDark ? 'bg-[#38a3c2] text-[#091216] font-semibold hover:bg-[#38a3c2]/90 shadow-cyan-950/20' : 'bg-[#1a5d74] text-white hover:bg-[#154b5e] shadow-[#1a5d74]/20'
+                  isDark ? 'bg-[#38a3c2] text-black font-semibold hover:bg-[#38a3c2]/90 shadow-cyan-950/20' : 'bg-[#1a5d74] text-white hover:bg-[#154b5e] shadow-[#1a5d74]/20'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -670,6 +784,114 @@ export function SafePage({
         }}
         onToggleFavorite={onToggleFavorite}
       />
+
+      {/* Encrypt / Unlock Vault Passphrase Modal */}
+      <AnimatePresence>
+        {vaultModalMode && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => !isCryptoBusy && setVaultModalMode(null)}
+              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ y: 24, opacity: 0, scale: 0.96 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 24, opacity: 0, scale: 0.96 }}
+              className={`relative w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 border shadow-2xl ${
+                isDark
+                  ? 'bg-[#0a0a0a] border-white/10 text-white'
+                  : 'bg-white border-[#ede4d8] text-neutral-900'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                      isDark ? 'bg-[#1a1a1a] text-[#38a3c2]' : 'bg-[#fcf8f2] text-[#1a5d74]'
+                    }`}
+                  >
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold">
+                      {vaultModalMode === 'lock' ? 'Encrypt & Lock Vault' : 'Unlock Safe Vault'}
+                    </h3>
+                    <p className="text-[11px] text-neutral-400">
+                      AES-256-GCM encryption via background worker
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !isCryptoBusy && setVaultModalMode(null)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <input
+                type="password"
+                autoFocus
+                value={vaultPassphrase}
+                onChange={(e) => {
+                  setVaultPassphrase(e.target.value);
+                  if (vaultError) setVaultError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !isCryptoBusy) {
+                    void handleVaultSubmit();
+                  }
+                }}
+                placeholder={
+                  vaultModalMode === 'lock'
+                    ? 'Enter a passphrase to encrypt...'
+                    : 'Enter vault passphrase...'
+                }
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm border outline-none transition-colors ${
+                  isDark
+                    ? 'bg-[#111111] border-white/10 focus:border-[#38a3c2] text-white placeholder:text-neutral-500'
+                    : 'bg-[#fcf8f2] border-[#ede4d8] focus:border-[#1a5d74] text-neutral-900 placeholder:text-neutral-400'
+                }`}
+              />
+
+              {vaultError && (
+                <p className="text-xs text-red-400 mt-2">{vaultError}</p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 mt-4">
+                <button
+                  type="button"
+                  disabled={isCryptoBusy}
+                  onClick={() => setVaultModalMode(null)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-medium ${
+                    isDark ? 'bg-[#111111] text-neutral-300' : 'bg-neutral-100 text-neutral-700'
+                  }`}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isCryptoBusy}
+                  onClick={() => void handleVaultSubmit()}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 disabled:opacity-50 ${
+                    isDark ? 'bg-[#38a3c2] text-black' : 'bg-[#1a5d74] text-white'
+                  }`}
+                >
+                  {isCryptoBusy
+                    ? 'Processing...'
+                    : vaultModalMode === 'lock'
+                    ? 'Encrypt & Lock'
+                    : 'Unlock'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

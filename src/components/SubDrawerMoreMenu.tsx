@@ -93,10 +93,10 @@ export function SubDrawerMoreMenu({
         className={`w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-all ${
           isOpen
             ? isDark
-              ? 'bg-[#1b232a] text-[#7dd0e4] border border-[#1a5d74]/50'
+              ? 'bg-[#1a1a1a] text-[#7dd0e4] border border-[#1a5d74]/50'
               : 'bg-white text-[#1a5d74] border border-[#ede4d8] shadow-xs ring-2 ring-[#f4bebb]/40'
             : isDark
-            ? 'bg-[#151c22] text-[#c3ccd4] hover:text-[#fcf8f2] hover:bg-[#1b232a] border border-[rgba(44,140,168,0.22)] shadow-2xs'
+            ? 'bg-[#111111] text-[#c3ccd4] hover:text-[#fcf8f2] hover:bg-[#1a1a1a] border border-white/10 shadow-2xs'
             : 'bg-[#faf6f0] hover:bg-white text-neutral-600 hover:text-[#1a5d74] border border-[#ede4d8] shadow-2xs'
         }`}
       >
@@ -113,7 +113,7 @@ export function SubDrawerMoreMenu({
             transition={{ duration: 0.14, ease: 'easeOut' }}
             className={`absolute right-0 top-full mt-2 z-50 w-48 rounded-2xl p-1.5 shadow-2xl border ${
               isDark
-                ? 'bg-[#161e24] border-[rgba(44,140,168,0.25)] text-[#fcf8f2] shadow-[0_16px_40px_rgba(0,0,0,0.8)]'
+                ? 'bg-[#121212] border-white/10 text-[#fcf8f2] shadow-[0_16px_40px_rgba(0,0,0,0.8)]'
                 : 'bg-[#fcf8f2] border-[#ede4d8] text-neutral-800 shadow-[0_12px_36px_rgba(26,93,116,0.12)]'
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -126,7 +126,7 @@ export function SubDrawerMoreMenu({
                   onClick={() => handleAction(onToggleFavorite)}
                   className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#222d36]'
+                      ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#242424]'
                       : 'hover:bg-white text-neutral-800 hover:text-[#1a5d74] active:bg-[#faf6f0]'
                   }`}
                 >
@@ -135,7 +135,7 @@ export function SubDrawerMoreMenu({
                       isFavorite
                         ? 'text-amber-500 fill-amber-500'
                         : isDark
-                        ? 'text-[#8899a6]'
+                        ? 'text-neutral-400'
                         : 'text-neutral-400'
                     }`}
                   />
@@ -150,7 +150,7 @@ export function SubDrawerMoreMenu({
                   onClick={handleCopy}
                   className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#222d36]'
+                      ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#242424]'
                       : 'hover:bg-white text-neutral-800 hover:text-[#1a5d74] active:bg-[#faf6f0]'
                   }`}
                 >
@@ -171,11 +171,11 @@ export function SubDrawerMoreMenu({
                   onClick={() => handleAction(onEdit)}
                   className={`w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-xs font-medium transition-colors ${
                     isDark
-                      ? 'hover:bg-[#1b232a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#222d36]'
+                      ? 'hover:bg-[#1a1a1a] text-[#c3ccd4] hover:text-[#fcf8f2] active:bg-[#242424]'
                       : 'hover:bg-white text-neutral-800 hover:text-[#1a5d74] active:bg-[#faf6f0]'
                   }`}
                 >
-                  <Pencil className={`w-4 h-4 stroke-[2] ${isDark ? 'text-[#8899a6]' : 'text-[#1a5d74]'}`} />
+                  <Pencil className={`w-4 h-4 stroke-[2] ${isDark ? 'text-neutral-400' : 'text-[#1a5d74]'}`} />
                   <span>Edit</span>
                 </button>
               )}

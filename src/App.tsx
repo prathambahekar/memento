@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { TopBar } from './components/TopBar';
 import { NavBar } from './components/NavBar';
 import { EmptyBody, computeChipCounts } from './components/EmptyBody';
@@ -35,21 +35,23 @@ import {
 import { detectTodoIcon } from './lib/todoIcons';
 import { formatDateToISO } from './lib/formatters';
 import { getShowcaseSampleNotes } from './lib/sampleData';
+import { indexNotesInWorker } from './lib/workerEngine';
+import { createUniqueId, ensureUniqueNotesList, sanitizeLoadedNotes } from './lib/noteUtils';
 
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
-      const initialized = localStorage.getItem('memento_light_default_applied');
+      const initialized = localStorage.getItem('memento_dark_default_applied');
       if (!initialized) {
-        localStorage.setItem('memento_light_default_applied', 'true');
-        localStorage.setItem('memento_theme', 'light');
-        return 'light';
+        localStorage.setItem('memento_dark_default_applied', 'true');
+        localStorage.setItem('memento_theme', 'dark');
+        return 'dark';
       }
       const saved = localStorage.getItem('memento_theme');
-      return saved === 'dark' ? 'dark' : 'light';
+      return saved === 'light' ? 'light' : 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -67,6 +69,7 @@ export default function App() {
   const [isReorderMode, setIsReorderMode] = useState(false);
   const [homeChip, setHomeChip] = useState<HomeChipFilter>('all');
   const [newNoteInitialType, setNewNoteInitialType] = useState<EntryType | undefined>(undefined);
+  const [newNoteDraft, setNewNoteDraft] = useState<{ title: string; content: string; images?: string[] } | null>(null);
   const [isNewDiaryOpen, setIsNewDiaryOpen] = useState(false);
   const [newDiaryDraft, setNewDiaryDraft] = useState<{ title: string; content: string; images?: string[] } | null>(null);
 
@@ -89,6 +92,7 @@ export default function App() {
     }
 
     setEditingNote(null);
+    setNewNoteDraft(null);
     setNewNoteInitialType(safeType);
     setIsNewNoteOpen(true);
   };
@@ -152,62 +156,11 @@ export default function App() {
     });
   };
 
-  const [notes, setNotes] = useState<NoteItem[]>(() => {
+  const [notes, setRawNotes] = useState<NoteItem[]>(() => {
     try {
       const saved = localStorage.getItem('memento_notes');
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          // Clean out previous mock data and empty auto-generated Today notes
-          const cleaned = parsed.filter((item) => {
-            if (!item) return false;
-            // Remove initial mock safe notes
-            if (
-              item.id === 'safe-personal-identity' ||
-              item.id === 'safe-discord' ||
-              item.id === 'safe-netflix' ||
-              item.id === 'safe-prime-video'
-            ) {
-              return false;
-            }
-            // Remove empty auto-generated Today notes with no tasks and empty content
-            const isToday =
-              item.isTodayList ||
-              (item.title || '').trim().toLowerCase() === 'today' ||
-              (typeof item.id === 'string' && item.id.startsWith('todo-today-'));
-            const tasks = parseTodoItemsFromNote(item);
-            if (isToday && tasks.length === 0 && (!item.content || !item.content.trim())) {
-              return false;
-            }
-            return true;
-          });
-
-          // Deduplicate any duplicate today notes or duplicate IDs
-          const seenIds = new Set<string>();
-          let seenToday = false;
-          const deduplicated: NoteItem[] = [];
-
-          for (const item of cleaned) {
-            let id = item.id ? String(item.id).trim() : `note-${deduplicated.length}`;
-            const isToday =
-              item.isTodayList ||
-              (item.title || '').trim().toLowerCase() === 'today' ||
-              (typeof id === 'string' && id.startsWith('todo-today-'));
-
-            if (isToday) {
-              if (seenToday) continue; // Keep only one Today list
-              seenToday = true;
-            }
-
-            if (seenIds.has(id)) {
-              id = `${id}-${deduplicated.length}-${Math.random().toString(36).substring(2, 6)}`;
-            }
-            seenIds.add(id);
-            deduplicated.push({ ...item, id });
-          }
-
-          return deduplicated;
-        }
+        return sanitizeLoadedNotes(JSON.parse(saved));
       }
     } catch {
       // ignore
@@ -215,28 +168,41 @@ export default function App() {
     return [];
   });
 
+  const setNotes = useCallback(
+    (updater: NoteItem[] | ((prev: NoteItem[]) => NoteItem[])) => {
+      setRawNotes((prev) =>
+        ensureUniqueNotesList(typeof updater === 'function' ? updater(prev) : updater)
+      );
+    },
+    []
+  );
+
   useEffect(() => {
     try {
       localStorage.setItem('memento_notes', JSON.stringify(notes));
     } catch {
       // ignore storage quota / parsing errors
     }
+    void indexNotesInWorker(notes);
   }, [notes]);
 
   useEffect(() => {
     localStorage.setItem('memento_theme', theme);
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
       document.documentElement.setAttribute('data-theme', 'dark');
       document.documentElement.setAttribute('data-color-scheme', 'dark');
-      document.body.style.backgroundColor = '#0e1317';
-      document.body.style.color = '#fbfaf7';
+      document.body.style.backgroundColor = '#000000';
+      document.body.style.color = '#fcf8f2';
+      metaThemeColor?.setAttribute('content', '#000000');
     } else {
       document.documentElement.classList.remove('dark');
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.setAttribute('data-color-scheme', 'light');
       document.body.style.backgroundColor = '#fcf8f2';
       document.body.style.color = '#171717';
+      metaThemeColor?.setAttribute('content', '#fcf8f2');
     }
     updateNativeStatusBar(theme === 'dark');
   }, [theme]);
@@ -373,7 +339,7 @@ export default function App() {
     const isSafe = extra?.isSafe ?? (activeTab === 'vault' || activeTab === 'safe');
 
     const newNote: NoteItem = {
-      id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+      id: createUniqueId('note'),
       title,
       content,
       date: formatDateToISO(new Date()),
@@ -437,6 +403,12 @@ export default function App() {
   };
 
   const handleSelectNote = (note: NoteItem) => {
+    if (note.isVaultEncrypted) {
+      setActiveTab('safe');
+      setHomeChip('safe');
+      setCurrentPage('safe');
+      return;
+    }
     if (note.entryType === 'passwords' || note.isSafe || note.isVault) {
       setSelectedPassKeyNote(note);
     } else if (note.entryType === 'todo' || note.isTodo) {
@@ -509,7 +481,7 @@ export default function App() {
 
   const handleDuplicateNote = (note: NoteItem) => {
     triggerHaptic('success');
-    const newId = `note-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    const newId = createUniqueId('note');
     const duplicate: NoteItem = {
       ...note,
       id: newId,
@@ -564,13 +536,13 @@ export default function App() {
   return (
     <div
       className={`h-full h-dvh w-full flex justify-center overflow-hidden transition-colors duration-200 ${
-        isDark ? 'bg-[#0e1317] text-[#fcf8f2]' : 'bg-[#fcf8f2] text-[#171717]'
+        isDark ? 'bg-black text-[#fcf8f2]' : 'bg-[#fcf8f2] text-[#171717]'
       }`}
     >
       {/* Responsive Workspace: mobile frame on phone screens, full-width desktop workstation on larger screens */}
       <div
         className={`w-full max-w-md md:max-w-none md:w-full h-full flex flex-col md:flex-row relative overflow-hidden transition-colors duration-200 ${
-          isDark ? 'bg-[#0e1317]' : 'bg-[#fcf8f2]'
+          isDark ? 'bg-black' : 'bg-[#fcf8f2]'
         }`}
       >
         {/* Desktop Sidebar: automatically hidden on mobile, visible on desktop (md+) */}
@@ -685,6 +657,7 @@ export default function App() {
               onSelectNote={handleSelectNote}
               onOpenNewSafeNote={() => handleOpenNewNote('passwords')}
               onUpdateNote={handleUpdateNote}
+              onBulkUpdateNotes={(updater) => setNotes(updater)}
               onDeleteNote={handleDeleteNote}
               onToggleFavorite={handleToggleFavorite}
               searchQuery={searchQuery}
@@ -832,6 +805,7 @@ export default function App() {
           autoOpenKeyboard={autoOpenKeyboard}
           editingNote={editingNote}
           existingNotes={notes}
+          initialDraft={newNoteDraft}
           initialType={
             editingNote
               ? editingNote.entryType ||
@@ -853,8 +827,12 @@ export default function App() {
             setIsNewNoteOpen(false);
             setEditingNote(null);
             setNewNoteInitialType(undefined);
+            setNewNoteDraft(null);
           }}
-          onSaveNote={handleSaveNote}
+          onSaveNote={(...args) => {
+            handleSaveNote(...args);
+            setNewNoteDraft(null);
+          }}
           onUpdateNote={(updated) => {
             triggerHaptic('success');
             setNotes((prev) =>
@@ -862,11 +840,13 @@ export default function App() {
             );
             setIsNewNoteOpen(false);
             setEditingNote(null);
+            setNewNoteDraft(null);
           }}
           onOpenDiaryDraft={(draft) => {
             setIsNewNoteOpen(false);
             setEditingNote(null);
             setNewNoteInitialType(undefined);
+            setNewNoteDraft(null);
             setSelectedDiaryNote(null);
             setNewDiaryDraft(draft);
             setIsNewDiaryOpen(true);
@@ -976,6 +956,7 @@ export default function App() {
             setSelectedDiaryNote(null);
             setNewDiaryDraft(null);
             setEditingNote(null);
+            setNewNoteDraft(draft);
             setNewNoteInitialType(format);
             setIsNewNoteOpen(true);
           }}

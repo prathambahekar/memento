@@ -62,14 +62,14 @@ export function DrawerMenu({
             exit={{ y: '100%' }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className={`relative w-full max-w-md mx-auto rounded-t-3xl pt-3 pb-6 px-5 shadow-2xl transition-colors duration-200 border-t ${
-              isDark ? 'bg-[#12181d] text-[#fcf8f2] border-[rgba(44,140,168,0.22)]' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
+              isDark ? 'bg-[#0a0a0a] text-[#fcf8f2] border-white/10' : 'bg-[#fcf8f2] text-neutral-900 border-[#ede4d8]'
             }`}
           >
             {/* Top drag handle */}
             <div className="flex justify-center pb-3">
               <div
                 className={`w-12 h-1 rounded-full ${
-                  isDark ? 'bg-[rgba(44,140,168,0.25)]' : 'bg-[#ede4d8]'
+                  isDark ? 'bg-white/15' : 'bg-[#ede4d8]'
                 }`}
               />
             </div>
@@ -78,7 +78,7 @@ export function DrawerMenu({
             <div className="mb-3 mt-1">
               <div
                 className={`text-[11px] font-bold tracking-wider uppercase mb-2.5 px-0.5 ${
-                  isDark ? 'text-[#8899a6]' : 'text-neutral-500'
+                  isDark ? 'text-neutral-400' : 'text-neutral-500'
                 }`}
               >
                 FEATURES & MODULES
@@ -96,7 +96,7 @@ export function DrawerMenu({
                       onClick={() => handleModuleClick(module.id)}
                       className={`py-3 px-2 rounded-2xl flex flex-col items-center justify-center text-center gap-1.5 min-h-[70px] active:scale-95 transition-all border ${
                         isDark
-                          ? 'bg-[#151c22] hover:bg-[#1b232a] border-[rgba(44,140,168,0.22)] text-[#c3ccd4] hover:text-[#fcf8f2] shadow-xs'
+                          ? 'bg-[#111111] hover:bg-[#1a1a1a] border-white/10 text-[#c3ccd4] hover:text-[#fcf8f2] shadow-xs'
                           : 'bg-white hover:bg-[#faf6f0] border-[#ede4d8] text-neutral-800 hover:text-[#1a5d74] shadow-xs'
                       }`}
                     >
@@ -124,7 +124,7 @@ export function DrawerMenu({
               >
                 <span
                   className={`text-sm ${
-                    isDark ? 'text-[#8899a6]' : 'text-neutral-500'
+                    isDark ? 'text-neutral-400' : 'text-neutral-500'
                   }`}
                 >
                   Theme:{' '}
@@ -142,7 +142,7 @@ export function DrawerMenu({
                 aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
                 className={`w-9 h-9 rounded-full flex items-center justify-center active:scale-90 transition-all ${
                   isDark
-                    ? 'bg-[#151c22] text-[#7dd0e4] hover:text-[#fcf8f2] border border-[rgba(44,140,168,0.25)] hover:bg-[#1b232a]'
+                    ? 'bg-[#111111] text-[#7dd0e4] hover:text-[#fcf8f2] border border-white/10 hover:bg-[#1a1a1a]'
                     : 'bg-white text-[#1a5d74] hover:bg-[#faf6f0] border border-[#ede4d8] shadow-2xs'
                 }`}
               >

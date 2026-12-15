@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "cap:sync": "cap sync",
     "cap:open": "cap open android",
-    "cap:build": "npm run build && cap sync"
+    "cap:build": "npm run build && cap sync",
+    "build:wasm": "cd rust/memento-core && wasm-pack build --target web --out-dir ../../src/wasm/pkg"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.1",
@@ -27,8 +28,7 @@
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "vite": "^6.2.3"
+    "react-dom": "^19.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.1",
@@ -40,5 +40,8 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
+  },
+  "overrides": {
+    "@babel/core": "7.29.19"
   }
 }
